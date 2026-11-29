@@ -33,3 +33,17 @@ Sổ tay quy trình: `toolbox/PLAYBOOK.md`. Quy tắc agy: chỉ tự chạy `to
 - Vault Obsidian của KB: `C:\Users\Admin\orca\kb-y4\obsidian\nhi` (đã mở được; làm mới bằng `kb_obsidian.py`).
 - Còn chờ người dùng: duyệt 16 cạnh KB lấy trang theo `<<pN>>` (`kb-y4\review\edges-moi-2026-11-24.md`); HCTH.md dòng 102/125/132 chưa tách được trang; Excalidraw chưa kiểm giao diện tương tác; kb-y4 chưa có remote.
 - Kế hoạch giai đoạn 3 `docs/superpowers/plans/2026-11-24-kb-y4-giai-doan-3.md` vẫn chưa theo dõi trong git.
+
+## Việc dở sau phiên 2026-11-29
+
+### Đã xong
+- **Link Drive cho khối Tiêu hóa - Dinh dưỡng (G2-B01…B12):** PDF mẫu B14 ở OneDrive `NHI_Y4_SAP_XEP/Tiêu hoá có link Drive - mẫu B14/` (không đè bản cũ), 100% mã nguồn có link. Link mở tệp, không nhảy trang.
+- **Hai tờ tiếp cận (đau bụng cấp 2 trang, nôn ói 3 trang):** PDF ở OneDrive `NHI_Y4_SAP_XEP/Cheatsheet/Tiếp cận *.pdf`. Nguồn `nhi-y4-hoctap/toolbox/hoctap/content/TC-*.md` (không vào git). Dựng lại: trong `nhi-y4-hoctap/toolbox/hoctap`, chạy `python build_cheatsheet.py content/TC-<tên>.md --style warm --out out` cho cả hai rồi `python content/tc_pdf.py`; kiểm `check_sources.py`, `check_fonts.py --allow Inter Oswald DancingScript PatrickHand Symbols`. Đã tự đối chiếu bằng ảnh trang gốc; chưa có model thứ hai kiểm.
+- **Quy tắc đọc file:** người dùng yêu cầu "phân tích thì đọc đầy đủ"; đã thêm vào `~/.claude/CLAUDE.md`. Người dùng tự thêm `ALLOW_DIRS` vào `~/.agent-hooks/guard_read.py` (D:\Downloads-OneDrive, C:\Users\Admin\phan-tich), đã thử: ngoại lệ chạy, ngoài thư mục vẫn chặn.
+- Bệnh án cá nhân của người dùng (trên Drive, không ghi ở đây): đã góp ý tiên lượng, điều trị, liều MMF; trợ lý không sửa tệp.
+
+### Chờ người dùng quyết
+- `toolbox/data/drive_links.csv` sửa chưa commit (thêm link Tiêu hóa và nguồn tiếp cận). Repo công khai: commit sẽ lộ mã kèm ID tệp Drive (tệp vẫn khóa quyền).
+- Commit bàn giao này chưa push.
+- Chưa làm: ghi chú viết tay trong CBL đau bụng/nôn; đau bụng mạn/tái diễn; kiểm chéo bằng Opus cho hai tờ tiếp cận; đối chiếu liều MMF với KDIGO 2025.
+- Việc cũ còn mở: HCTH.md vế "giảm liều khi creatinin tăng >30%" đang nằm ở mục kháng corticoid trong khi nguồn đặt ở mục tái phát thường xuyên; Excalidraw chưa kiểm giao diện tương tác; agent-kit không có remote.
