@@ -47,3 +47,16 @@ Sổ tay quy trình: `toolbox/PLAYBOOK.md`. Quy tắc agy: chỉ tự chạy `to
 - Commit bàn giao này chưa push.
 - Chưa làm: ghi chú viết tay trong CBL đau bụng/nôn; đau bụng mạn/tái diễn; kiểm chéo bằng Opus cho hai tờ tiếp cận; đối chiếu liều MMF với KDIGO 2025.
 - Việc cũ còn mở: HCTH.md vế "giảm liều khi creatinin tăng >30%" đang nằm ở mục kháng corticoid trong khi nguồn đặt ở mục tái phát thường xuyên; Excalidraw chưa kiểm giao diện tương tác; agent-kit không có remote.
+
+## Việc dở sau phiên 2026-12-02
+
+### Đã xong
+- **Cheatsheet Dinh dưỡng Nhi (10 bài: B2,3,4,5,6,7,8,10,11,12):** nguồn `nhi-y4-hoctap/toolbox/hoctap/content/DD-B*.md` (không vào git, nội dung từ `kho/lessons/G2-Bxx/body.md`, không mã nguồn). Dựng lại trong `nhi-y4-hoctap/toolbox/hoctap`: `python build_cheatsheet.py content/DD-Bxx.md --style warm --out out --pdf` (bắt buộc `--out out`, vì đường dẫn CSS tính theo thư mục xuất). Mỗi bài 2–3 trang; tổng `out/DD-tong-warm.pdf` 22 trang, có bookmark.
+- **Nơi đã đặt:** OneDrive `NHI_Y4_SAP_XEP/Cheatsheet/Cheatsheet - Bài N <tên>.pdf` (10 tệp) + `Cheatsheet - Dinh dưỡng Nhi (tổng hợp).pdf`; Drive thư mục "Cheatsheet dinh dưỡng Nhi" (https://drive.google.com/drive/folders/1hdwkWB4Au_GgG33ryxBNSFv-lS1qacfo, riêng tư); artifact riêng tư: tổng https://claude.ai/artifact/8bxEcbFbsBboTxNdQMaGX4 (10 trang lẻ dựng bằng `scratchpad/cheat/pack.py`, scratchpad có thể mất).
+- **Quy tắc người dùng chốt (2026-12-02):** cheatsheet phải theo form dự án (toolbox/hoctap, hộp 9 loại, kiểu warm, PDF), tách từng phần có tiêu đề riêng, không tự vẽ web, xem PDF trước khi báo; bài không có bệnh lý vẫn dùng form này; mặc định không mã nguồn. Đã ghi vào `toolbox/PLAYBOOK.md` §7 mục 6 (chưa commit) và memory `cheatsheet-form`.
+- Bệnh án cá nhân của người dùng (trên Drive, không ghi chi tiết ở đây): đã góp ý và soạn các mục CLS, biện luận, chẩn đoán, điều trị, tiên lượng; trợ lý không sửa được tệp (docx của tài khoản khác), chỉ đưa văn bản/HTML để dán.
+
+### Chờ người dùng quyết
+- Commit `toolbox/PLAYBOOK.md` (mục 6 mới) — chưa commit; `drive_links.csv` vẫn như ghi ở trên. Commit bàn giao chưa push.
+- Chưa làm: cheatsheet Bài 1 và Bài 9 (người dùng nói 10 bài là đủ); chia sẻ thư mục Drive cho người khác (hỏi trước); bài trắc nghiệm B07 có đáp án Q1, Q5 mâu thuẫn bài giảng (đã tô vàng trong cheatsheet, cần kiểm lại với giảng viên).
+- Việc cũ: viết 283 lời giải đề còn thiếu; xóa artifact pretest cũ của subagent (DtVP2kofbyj2XmQbDETGNW); cài đọc ảnh trên Mac mini; các mục ở phiên 2026-11-29.
