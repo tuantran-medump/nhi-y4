@@ -204,6 +204,7 @@ Mục không có nội dung vẫn giữ tiêu đề và ghi "Không có trong ng
 3. Báo đúng kết quả: bước nào chưa chạy, chưa kiểm chứng hoặc lỗi thì nói rõ.
 4. Quyết định mới của người dùng được ghi vào playbook ngay, không để trong hội thoại.
 5. Không dùng skill `pdf-extract` và subagent `pdf-vision-reader` vì skill chưa hoàn thiện. Đọc ảnh và viết tay dùng công cụ trong toolbox.
+6. **Cheatsheet bắt buộc đúng mẫu (người dùng chốt 2026-12-02).** Không tự thiết kế trang web mới. Trước khi làm: đọc `toolbox/hoctap/CONTRACT.md` và một file mẫu trong `content/` (`HCTH.nosrc.md`, `TC-*.md`) ở worktree `nhi-y4-hoctap`. Viết nội dung Markdown ở `content/`, mỗi phần là một hộp riêng có tiêu đề riêng (`## Tên mục` rồi `{hop: ...}`, bảng nhiều cột thêm `{rong}`), nhấn bằng `<span class="n">`, `<span class="k">`, `<span class="t">` và `- !bay `. Dựng bằng `python build_cheatsheet.py content/<TÊN>.md --style warm --out out --pdf`. Mặc định không ghi mã nguồn `[G2:pN]` và chữ "ngoài nguồn". Nội dung bài dinh dưỡng lấy từ `kho/lessons/G2-Bxx/body.md`. Xong thì mở PDF xem trước khi báo.
 
 ## 8. Toolbox
 
