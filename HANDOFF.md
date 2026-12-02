@@ -57,6 +57,6 @@ Sổ tay quy trình: `toolbox/PLAYBOOK.md`. Quy tắc agy: chỉ tự chạy `to
 - Bệnh án cá nhân của người dùng (trên Drive, không ghi chi tiết ở đây): đã góp ý và soạn các mục CLS, biện luận, chẩn đoán, điều trị, tiên lượng; trợ lý không sửa được tệp (docx của tài khoản khác), chỉ đưa văn bản/HTML để dán.
 
 ### Chờ người dùng quyết
-- Commit `toolbox/PLAYBOOK.md` (mục 6 mới) — chưa commit; `drive_links.csv` vẫn như ghi ở trên. Commit bàn giao chưa push.
-- Chưa làm: cheatsheet Bài 1 và Bài 9 (người dùng nói 10 bài là đủ); chia sẻ thư mục Drive cho người khác (hỏi trước); bài trắc nghiệm B07 có đáp án Q1, Q5 mâu thuẫn bài giảng (đã tô vàng trong cheatsheet, cần kiểm lại với giảng viên).
+- Đã commit và push (2026-12-02, người dùng đồng ý): PLAYBOOK.md, drive_links.csv, ocr_dict.tsv. Không chia sẻ thư mục Drive (người dùng nói không cần). Còn untracked: debug.log, extra_data.py, ocr-qwen-test.png, on-tap/, docs/superpowers/*, toolbox/data/{gaps,ink_cache,lesson_sources,manifest,pagemap_*,progress}.
+- Chưa làm: cheatsheet Bài 1 và Bài 9 (người dùng nói 10 bài là đủ); bài trắc nghiệm B07 có đáp án Q1, Q5 mâu thuẫn bài giảng (đã tô vàng trong cheatsheet, cần kiểm lại với giảng viên).
 - Việc cũ: viết 283 lời giải đề còn thiếu; xóa artifact pretest cũ của subagent (DtVP2kofbyj2XmQbDETGNW); cài đọc ảnh trên Mac mini; các mục ở phiên 2026-11-29.
