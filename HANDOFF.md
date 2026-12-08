@@ -60,3 +60,20 @@ Sổ tay quy trình: `toolbox/PLAYBOOK.md`. Quy tắc agy: chỉ tự chạy `to
 - Đã commit và push (2026-12-02, người dùng đồng ý): PLAYBOOK.md, drive_links.csv, ocr_dict.tsv. Không chia sẻ thư mục Drive (người dùng nói không cần). Còn untracked: debug.log, extra_data.py, ocr-qwen-test.png, on-tap/, docs/superpowers/*, toolbox/data/{gaps,ink_cache,lesson_sources,manifest,pagemap_*,progress}.
 - Chưa làm: cheatsheet Bài 1 và Bài 9 (người dùng nói 10 bài là đủ); bài trắc nghiệm B07 có đáp án Q1, Q5 mâu thuẫn bài giảng (đã tô vàng trong cheatsheet, cần kiểm lại với giảng viên).
 - Việc cũ: viết 283 lời giải đề còn thiếu; xóa artifact pretest cũ của subagent (DtVP2kofbyj2XmQbDETGNW); cài đọc ảnh trên Mac mini; các mục ở phiên 2026-11-29.
+
+## Việc dở sau phiên 2026-12-08
+
+### Đã xong
+- **Cheatsheet Tiêm chủng (6 trang):** `nhi-y4-hoctap/toolbox/hoctap/content/TIEM-CHUNG.md` → `out/TIEM-CHUNG-warm.pdf` (không vào git; chưa chép OneDrive/Drive). Cần soát: cột tháng bảng lịch tiêm (Imojev, MMR), nghĩa viết tắt; chưa chạy check_sources.
+- **Dinh dưỡng:** bản tổng `out/DD-tong-warm.pdf` nay 29 trang (thêm mục lục, bảng viết tắt bằng `build_tong.py`, `viettat.py`, chưa commit ở worktree hoctap, nhánh claude/hoc-tap-giai-doan-2); bản mới chưa chép đè nơi đã đặt.
+- **Poster tư vấn nuôi dưỡng (tiếng Việt, SVG):** `on-tap/tu-van-nuoi-duong/` (build.py, html, pdf, png).
+- **Review 2 bệnh án trên Drive** (tiêu chảy cấp; tiêu chảy kéo dài 9 tháng): chỉ góp ý, không sửa file. Bản sau có báo cáo + tổng hợp với agy: `docs/reports/2026-12-08-review-benh-an-tieu-chay-keo-dai.md`.
+
+### Chưa làm
+- **Bài học Tiêm chủng:** người dùng chọn "Dựng lại bài học 27 trang" (2026-12-07), CHƯA làm. Cần hỏi "thiếu" ở đâu (Phần B chỉ 1,5 trang; mục lục mất câu 2, 4, 6, 7). Chạy lại cards/compose (G1-B04) là agy, người dùng tự chạy.
+- Cheatsheet B05: thêm hộp nhân trắc từ "[Note] Đánh giá nhân trắc.pdf" (đã đề xuất, chưa được trả lời).
+
+### Chờ người dùng quyết
+- Chép PDF mới (Tiêm chủng, Dinh dưỡng tổng) lên OneDrive/Drive/artifact.
+- Xóa worktree `nhi-y4-agy-benhan` (nhánh agy/review-benh-an, chỉ có file untracked trong on-tap/benh-an-tckd/).
+- Xóa file `.agy-brief.md` cũ ở gốc worktree hoctap.
