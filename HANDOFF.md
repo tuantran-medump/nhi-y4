@@ -77,3 +77,18 @@ Sổ tay quy trình: `toolbox/PLAYBOOK.md`. Quy tắc agy: chỉ tự chạy `to
 - Chép PDF mới (Tiêm chủng, Dinh dưỡng tổng) lên OneDrive/Drive/artifact.
 - Xóa worktree `nhi-y4-agy-benhan` (nhánh agy/review-benh-an, chỉ có file untracked trong on-tap/benh-an-tckd/).
 - Xóa file `.agy-brief.md` cũ ở gốc worktree hoctap.
+
+## Việc dở sau phiên 2026-12-08 (lần 2)
+
+### Đã xong
+- **Ngân hàng câu hỏi, 2 bộ x 200 câu tự luận** (tiêu hóa, dinh dưỡng, tiêm chủng, tâm vận): `on-tap/on-tap-tieu-hoa-200-cau{,-bo-2}.{md,pdf}` (không vào git). Bộ 1 có phần cơ chế sinh lý bệnh (đa phần ngoài nguồn). Đáp án CHƯA dò từng câu với sách; tâm vận lấy từ OCR thô.
+- Artifact riêng tư: bộ 1 https://claude.ai/artifact/7NYrSgHzt4u9dL3m2nhRGG · bộ 2 https://claude.ai/artifact/DR3fXKuffoMx4nCQ4jgc66
+- PDF dựng từ md bằng script tạm (mỗi hàng có thanh màu mỏng bên trái, màu theo phần; Edge headless). Script nằm ở scratchpad, không giữ.
+- **Review bệnh án:** `docs/reports/2026-12-08-review-benh-an-tcc-viem-phoi.md`, `docs/reports/2026-12-08-review-benh-an-tieu-chay-keo-dai-lan-2.md` (chưa commit).
+
+### Chờ người dùng
+- Báo cáo VP–tiêu chảy cấp, mục F: chờ người dùng chạy agy, rồi mới tổng hợp. Lệnh:
+  `cd C:\Users\Admin\orca\nhi-y4-agy-benhan` rồi `agy -p "Đọc on-tap/benh-an-vp-tcc/.agy-brief.md và làm đúng theo đó" --model gemini-4-neon-medium --mode accept-edits`
+- **Chưa xóa** worktree `nhi-y4-agy-benhan` cho đến khi xong việc trên (thay cho dòng "Xóa worktree" ở mục trước).
+- Ba việc ở mục trước (bài học Tiêm chủng, soát bảng lịch tiêm, hộp nhân trắc B05): người dùng nói "chưa cần làm" (2026-12-08).
+- `main` có commit chưa push.
