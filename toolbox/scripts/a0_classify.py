@@ -1,10 +1,12 @@
 """A0 step 2: propose file type and specialty with the local VLM."""
 import argparse
 import hashlib
+import html
 import json
 import os
 import re
 import sys
+import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from lib import common, vlm
@@ -23,17 +25,14 @@ def _specialty_labels(rules):
     return list(dict.fromkeys(x["specialty"] for x in rules.get("specialty_rules", [])))
 
 
-def _read_docx(path):
-    from docx import Document
-    doc = Document(path)
-    return "\n".join(p.text for p in doc.paragraphs) + "\n" + "\n".join(
-        " | ".join(c.text for c in row.cells) for t in doc.tables for row in t.rows)
-
-
-def _read_pptx(path):
-    from pptx import Presentation
-    prs = Presentation(path)
-    return "\n".join(shape.text for slide in prs.slides for shape in slide.shapes if getattr(shape, "has_text_frame", False))
+def _read_office(path, member):
+    """Text of a DOCX/PPTX read straight from its XML (stdlib only)."""
+    with zipfile.ZipFile(path) as z:
+        names = sorted((n for n in z.namelist() if re.fullmatch(member, n)),
+                       key=lambda n: [int(x) for x in re.findall(r"\d+", n)])
+        xml = "\n".join(z.read(n).decode("utf-8", "replace") for n in names)
+    xml = re.sub(r"</(w|a):p>", "\n", xml)
+    return html.unescape(re.sub(r"<[^>]+>", "", xml))
 
 
 def extract(path):
@@ -52,13 +51,35 @@ def extract(path):
                 image = pix.tobytes("png")
             return text, image
     if ext == ".docx":
-        return _read_docx(path)[:TEXT_LIMIT], None
+        return _read_office(path, r"word/document\.xml")[:TEXT_LIMIT], None
     if ext == ".pptx":
-        return _read_pptx(path)[:TEXT_LIMIT], None
+        return _read_office(path, r"ppt/slides/slide\d+\.xml")[:TEXT_LIMIT], None
+    if ext in (".png", ".jpg", ".jpeg"):
+        import pymupdf
+        with pymupdf.open(path) as doc:
+            rect = doc[0].rect
+            scale = min(1.0, 1000 / max(rect.width, rect.height))
+            pix = doc[0].get_pixmap(matrix=pymupdf.Matrix(scale, scale), alpha=False)
+            return "", pix.tobytes("png")
     raise ValueError(f"định dạng chưa hỗ trợ: {ext or '(không có phần mở rộng)'}")
 
 
-def prompt_for(relpath, text, rules, image=False):
+def describe(path):
+    """Page count, orientation and text density of a PDF; empty for other files."""
+    if not path.casefold().endswith(".pdf"):
+        return ""
+    try:
+        import pymupdf
+        with pymupdf.open(path) as doc:
+            n = doc.page_count
+            wide = sum(p.rect.width > p.rect.height for p in doc)
+            chars = sum(len(p.get_text()) for p in doc) // max(1, n)
+        return f"PDF {n} trang, {wide} trang khổ ngang, trung bình {chars} ký tự mỗi trang."
+    except Exception:
+        return ""
+
+
+def prompt_for(relpath, text, rules, image=False, hint=""):
     types = _type_labels(rules)
     specialties = _specialty_labels(rules)
     internal_types = [x for x in types if x.startswith("Tài liệu/")]
@@ -66,10 +87,17 @@ def prompt_for(relpath, text, rules, image=False):
              f"type phải đúng một trong: {json.dumps(types, ensure_ascii=False)}",
              f"specialty phải đúng một trong: {json.dumps(specialties, ensure_ascii=False)} hoặc chuỗi rỗng nếu không áp dụng.",
              "Nếu không đủ chắc chắn, trả về {\"type\":\"\",\"specialty\":\"\",\"uncertain\":true}.",
-             "Phân biệt: Slide là bài giảng trình chiếu; CBL - Case là thảo luận ca/học theo tình huống; Notes là ghi chú/tóm tắt do người học hoặc giảng viên biên soạn; Textbook là sách/giáo trình; Bệnh án là hồ sơ ca bệnh; Pretest là bài khảo sát trước học; Test là đề kiểm tra/thi.",
-             f"Các loại tài liệu học nằm trong {json.dumps(internal_types, ensure_ascii=False)}; loại ngoài tài liệu học dùng tên nhãn tương ứng.",
+             "Cách phân biệt, xét theo thứ tự: "
+             "(1) Bệnh án: chỉ khi là một bệnh án viết cho một bệnh nhân cụ thể (hành chính, lý do vào viện, bệnh sử, khám, chẩn đoán). Bài giảng có ca minh họa không phải bệnh án. "
+             "(2) Pretest hoặc Test: chủ yếu là câu hỏi để làm bài. "
+             "(3) CBL - Case: tên hoặc đường dẫn ghi CBL, case, tình huống. "
+             "(4) Notes: ghi chú viết tay, hoặc tên/đường dẫn ghi note, ghi chép, tóm tắt của người học. "
+             "(5) Textbook: sách, giáo trình, hướng dẫn chính thức dài của bộ hoặc hội. "
+             "(6) Slide: MỌI tài liệu bài giảng còn lại trong thư mục môn hoặc bài, kể cả PDF khổ dọc, bài phát tay, tài liệu của giảng viên. Phân vân giữa Slide và Notes mà không thấy dấu hiệu ghi chú cá nhân thì chọn Slide.",
              "Chọn chuyên khoa chỉ khi có bằng chứng rõ trong tên/đường dẫn hoặc nội dung. Textbook thường để specialty rỗng.",
              f"Đường dẫn tương đối: {relpath}", f"Chữ đầu file:\n{text[:TEXT_LIMIT]}"]
+    if hint:
+        lines.append(hint)
     if image:
         lines.append("Đã đính kèm ảnh trang đầu PDF để hỗ trợ đọc tài liệu scan.")
     return "\n\n".join(lines)
@@ -99,15 +127,19 @@ def parse_answer(raw, rules):
     kind, specialty = data.get("type"), data.get("specialty", "")
     if data.get("uncertain") or not isinstance(kind, str) or not isinstance(specialty, str):
         raise ValueError("model không chắc chắn")
+    # Accept the short form ("Slide") of a nested label ("Tài liệu/Slide").
+    kind = next((x for x in _type_labels(rules) if x == kind or x.split("/")[-1] == kind), kind)
     if kind not in _type_labels(rules) or specialty not in ["", *_specialty_labels(rules)]:
         raise ValueError("nhãn ngoài danh sách")
     if kind == "Tài liệu/Textbook":
         specialty = ""
+    elif not specialty:
+        raise ValueError("thiếu chuyên khoa")
     return kind, specialty
 
 
 def _folder(kind, specialty):
-    return kind if kind == "Tài liệu/Textbook" else f"{kind}/{specialty}" if kind.startswith("Tài liệu/") else kind
+    return kind if kind == "Tài liệu/Textbook" else f"{kind}/{specialty}"
 
 
 def classify(rows, rules, server, limit=None, ids=None, include_placed=False, progress=print):
@@ -128,7 +160,7 @@ def classify(rows, rules, server, limit=None, ids=None, include_placed=False, pr
             try:
                 text, image = extract(row["source"])
                 rel = os.path.relpath(row["source"], os.path.dirname(os.path.commonpath([r["source"] for r in rows])))
-                answer = _model_call(server, prompt_for(rel, text, rules, bool(image)), image)
+                answer = _model_call(server, prompt_for(rel, text, rules, bool(image), describe(row["source"])), image)
                 kind, specialty = parse_answer(answer, rules)
                 cache[key] = {"type": kind, "specialty": specialty, "error": ""}
             except Exception as exc:
@@ -136,12 +168,16 @@ def classify(rows, rules, server, limit=None, ids=None, include_placed=False, pr
             common.write_json(cache_path, cache)  # durable after every file/hash
         result = cache[key]
         for r in group:
+            specialty = result.get("specialty", "")
+            # Path rules are far more reliable than the model for specialty.
+            if r.get("specialty_review") == "no" and r.get("specialty") and result.get("type") != "Tài liệu/Textbook":
+                specialty = r["specialty"] if result.get("type") else ""
             r["model_type"] = result.get("type", "")
-            r["model_specialty"] = result.get("specialty", "")
+            r["model_specialty"] = specialty
             r["model_error"] = result.get("error", "")
             if not result.get("error") and result.get("type"):
                 r["type"] = result["type"]
-                r["specialty"] = result["specialty"]
+                r["specialty"] = specialty
                 r["folder"] = _folder(r["type"], r["specialty"])
                 r["type_review"] = "no"
                 r["specialty_review"] = "no" if r["type"] != "Tài liệu/Textbook" else "no"
@@ -193,7 +229,7 @@ def compare_law(rows, expected, root):
             continue
         actual = keyed[key]
         model_dest = _folder(r.get("model_type", ""), r.get("model_specialty", ""))
-        if model_dest != r.get("law_folder", r.get("original_folder", "")):
+        if r.get("model_type") and model_dest != r.get("law_folder", r.get("original_folder", "")):
             out["different"] += 1
             out["count"] += 1
             out["model_correct"] += model_dest == actual
@@ -226,7 +262,7 @@ def main():
     print(f"Đã xử lý; cần xem: {sum(r.get('needs_review') != 'no' for r in rows)}")
     if args.score:
         expected = common.read_csv(args.score)
-        result = score(rows, expected, root)
+        result = score([r for r in rows if args.include_placed or r["law_needs_review"] == "yes"], expected, root)
         for dim, splits in result.items():
             for split, m in splits.items():
                 print(f"{dim}/{split}: đúng {m['correct']}/{m['placed']} ({m['accuracy']:.1%}); cần xem {m['review']}/{m['matched']} ({m['review_rate']:.1%})")

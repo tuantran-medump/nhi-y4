@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
+import a0_classify
 from a0_classify import classify, parse_answer, score
 
 
@@ -60,6 +61,14 @@ class ClassifyTests(unittest.TestCase):
         result = score(rows, actual, "/src")
         self.assertEqual(sum(x["matched"] for x in result["type"].values()), 1)
         self.assertEqual(sum(x["correct"] for x in result["type"].values()), 1)
+
+
+class FolderTests(unittest.TestCase):
+    def test_specialty_is_kept_and_required(self):
+        rules = {"type_rules": [{"folder": "Pretest"}], "specialty_rules": [{"specialty": "Hô hấp"}]}
+        self.assertEqual(a0_classify._folder("Pretest", "Hô hấp"), "Pretest/Hô hấp")
+        with self.assertRaises(ValueError):
+            a0_classify.parse_answer('{"type": "Pretest", "specialty": ""}', rules)
 
 
 if __name__ == "__main__":
