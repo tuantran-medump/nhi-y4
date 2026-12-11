@@ -90,7 +90,7 @@ def ocr_scans(rows: list[dict], root: str, engine=tesseract_conf, min_conf: floa
     """
     done = 0
     for r in rows:
-        if r["status"] != "primary" or r["code"] in ("G1", "G2") or r["kind"] not in ("image", "mixed"):
+        if r["status"] != "primary" or r["code"] in set(common.profile().get("books", {}).values()) or r["kind"] not in ("image", "mixed"):
             continue
         with pymupdf.open(os.path.join(root, r["path"])) as d:
             for n in range(1, d.page_count + 1):
@@ -105,7 +105,7 @@ def ocr_scans(rows: list[dict], root: str, engine=tesseract_conf, min_conf: floa
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("code", help="G1, G2 hoặc scans (mọi trang scan của nguồn tham khảo)")
+    ap.add_argument("code", help="Mã giáo trình theo hồ sơ hoặc scans")
     ap.add_argument("--sample", "--pages", dest="sample", help="trang PDF, ví dụ 12,130 hoặc 223-240")
     ap.add_argument("--engine", choices=["tesseract", "vlm"], default="tesseract")
     a = ap.parse_args()

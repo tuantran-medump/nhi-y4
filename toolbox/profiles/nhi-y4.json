@@ -1,0 +1,11 @@
+{
+  "source_root": "D:/Downloads-OneDrive/OneDrive_3_11-10-2026/NHI_Y4_SAP_XEP",
+  "output_root": "D:/Downloads-OneDrive/OneDrive_3_11-10-2026/NHI_Y4_SAP_XEP/Bài học",
+  "prefix": {"Slide": "S", "CBL - Case": "C", "Notes": "N", "Textbook": "R"},
+  "books": {"Nhi Khoa Tập 1 2025.pdf": "G1", "Nhi Khoa Tập 2 2025.pdf": "G2"},
+  "general_specialties": ["", "Tổng hợp"],
+  "specialties": ["Nhi khoa phát triển", "Sơ sinh", "Hô hấp", "Tim mạch", "Tiêu hóa", "Thận - tiết niệu", "Huyết học", "Dinh dưỡng", "Nhiễm"],
+  "pdf_labels": {"outside_book": "Ngoài giáo trình: bài này không có trong Nhi Khoa Tập 1, 2.", "byline": "Nhi khoa Y4"},
+  "exclude_dirs": ["NHI_Y4_SAP_XEP"],
+  "sort_rules": []
+}

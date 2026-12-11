@@ -97,7 +97,7 @@ def render(lesson: str) -> str:
     title = f'<h1 class="doc-title">{gradient_title(info["title"])}</h1>'
     body = re.sub(r'<li class="m-\w+" data-m="[^"]*">(Lưu đồ \d+(?:\.\d+)?.*?)(?=</li>|<ul>|<div)',
                   lambda m: f'<p class="caption">{m.group(1).strip()}</p>', body, flags=re.S)
-    byline = f'<div class="byline">Nhi khoa Y4 <span>· {htmlmod.escape(info["group"])} · {lesson}</span></div><hr class="rule">'
+    byline = f'<div class="byline">{htmlmod.escape(common.profile().get("pdf_labels", {}).get("byline", ""))} <span>· {htmlmod.escape(info["group"])} · {lesson}</span></div><hr class="rule">'
     mermaid_js = "file:///" + os.path.join(TEMPLATES, "vendor", "mermaid.min.js").replace("\\", "/")
     script = f'<script src="{mermaid_js}"></script><script>{MERMAID_INIT}</script>' if diagrams else ""
     page = (f'<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>{htmlmod.escape(info["title"])}</title>'

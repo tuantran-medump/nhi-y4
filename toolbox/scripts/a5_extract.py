@@ -37,7 +37,7 @@ def _save(code: str, page: int, text: str) -> None:
 def extract(row: dict, root: str) -> str:
     """Trả về 'done', 'skip' hoặc 'needs_manual'."""
     code, kind = row["code"], row["kind"]
-    if code in ("G1", "G2"):
+    if code in set(common.profile().get("books", {}).values()):
         return "skip"  # sách đi qua OCR ở bước A3
     if kind == "needs_manual":
         return "needs_manual"

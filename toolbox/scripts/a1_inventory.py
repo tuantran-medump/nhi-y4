@@ -13,8 +13,6 @@ import pymupdf  # noqa: E402
 from lib import common  # noqa: E402
 
 FIELDS = ["code", "path", "sha256", "pages", "kind", "folder", "specialty", "status"]
-PREFIX = {"Slide": "S", "CBL - Case": "C", "Notes": "N", "Textbook": "R"}
-BOOKS = {"Nhi Khoa Tập 1 2025.pdf": "G1", "Nhi Khoa Tập 2 2025.pdf": "G2"}
 IMAGE_EXT = {".png", ".jpg", ".jpeg"}
 OFFICE_EXT = {".docx", ".pptx"}
 pymupdf.TOOLS.mupdf_display_errors(False)
@@ -96,12 +94,13 @@ def build(root: str, previous: list[dict] | None = None) -> list[dict]:
     for r in rows:
         if r["code"]:
             continue
-        book = BOOKS.get(common.nfc(os.path.basename(r["path"])))
+        profile = common.profile()
+        book = profile.get("books", {}).get(common.nfc(os.path.basename(r["path"])))
         if book and r["folder"] == "Textbook":
             r["code"] = book
             taken.add(book)
             continue
-        prefix = PREFIX.get(r["folder"], "R")
+        prefix = profile.get("prefix", {}).get(r["folder"], "R")
         n = counters.get(prefix, 0)
         while True:
             n += 1

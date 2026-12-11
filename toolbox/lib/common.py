@@ -22,7 +22,16 @@ def kho_path(*parts: str) -> str:
 
 def load_config() -> dict:
     with open(os.path.join(TOOLBOX, "config.json"), encoding="utf-8") as f:
-        return json.load(f)
+        config = json.load(f)
+    profile_path = os.environ.get("TOOLBOX_PROFILE", os.path.join(TOOLBOX, "profiles", "nhi-y4.json"))
+    with open(profile_path, encoding="utf-8") as f:
+        profile = json.load(f)
+    return {**config, **profile}
+
+
+def profile() -> dict:
+    """Load the selected document-set profile."""
+    return load_config()
 
 
 def nfc(s: str) -> str:
