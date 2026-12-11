@@ -230,6 +230,7 @@ Mục không có nội dung vẫn giữ tiêu đề và ghi "Không có trong ng
 | B2, B2b, B4, B5 | [scripts/agy_run.py](scripts/agy_run.py) | Giao bước cho agy chỉ đọc: `review`, `layout`, `ink`, `cards`, `compose` |
 | B6 | [scripts/b6_pairs.py](scripts/b6_pairs.py), [prompts/compose_extra.md](templates/prompts/compose_extra.md), `data/external_sources.csv` | Cặp dòng sách và chú thích, mâu thuẫn, guideline ngoài |
 | B7 | [scripts/check_lesson.py](scripts/check_lesson.py), [scripts/b7_render.py](scripts/b7_render.py), [scripts/b8_render_b14.py](scripts/b8_render_b14.py) | Kiểm tra, dựng PDF bản sao ⭐ và bản mẫu B14 |
+| A0 | [scripts/a0_sort.py](scripts/a0_sort.py) | Lập bản đồ sắp xếp từ luật trong hồ sơ; chỉ chép khi có `--apply <đích>` |
 | C3 | [data/drive_links.csv](data/drive_links.csv) | Điền link Drive rồi chạy lại `b7_render.py` |
 | Mọi bước | [scripts/progress.py](scripts/progress.py) | Sổ tiến độ |
 | Lô | [prompts/batch_brief.md](templates/prompts/batch_brief.md) | Luồng chạy một lô (agy + Claude) |

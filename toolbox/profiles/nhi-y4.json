@@ -1,0 +1,29 @@
+{
+  "source_root": "D:/Downloads-OneDrive/OneDrive_3_11-10-2026/NHI_Y4_SAP_XEP",
+  "output_root": "D:/Downloads-OneDrive/OneDrive_3_11-10-2026/NHI_Y4_SAP_XEP/Bài học",
+  "prefix": {"Slide": "S", "CBL - Case": "C", "Notes": "N", "Textbook": "R"},
+  "books": {"Nhi Khoa Tập 1 2025.pdf": "G1", "Nhi Khoa Tập 2 2025.pdf": "G2"},
+  "general_specialties": ["", "Tổng hợp"],
+  "specialties": ["Hô hấp", "Thận niệu", "Huyết học", "Tiêu hóa - Dinh dưỡng", "Nhi khoa phát triển", "Tổng hợp"],
+  "pdf_labels": {"outside_book": "Ngoài giáo trình: bài này không có trong Nhi Khoa Tập 1, 2.", "byline": "Nhi khoa Y4"},
+  "exclude_dirs": ["NHI_Y4_SAP_XEP"],
+  "sort_rules": {
+    "type_rules": [
+      {"id": "pretest", "folder": "Pretest", "category": true, "keywords": ["pretest", "pre-test"]},
+      {"id": "test", "folder": "Test", "category": true, "keywords": ["test", "thi", "đề kiểm tra"]},
+      {"id": "case-record", "folder": "Bệnh án", "category": true, "keywords": ["bệnh án", "bệnh-án", "ba "]},
+      {"id": "textbook", "folder": "Tài liệu/Textbook", "keywords": ["sách nhi", "textbook"]},
+      {"id": "cbl-case", "folder": "Tài liệu/CBL - Case", "keywords": ["cbl", "case"]},
+      {"id": "notes", "folder": "Tài liệu/Notes", "keywords": ["notes", "note"]},
+      {"id": "slides", "folder": "Tài liệu/Slide", "keywords": ["slide"], "extensions": [".pptx"], "pdf_landscape": true}
+    ],
+    "specialty_rules": [
+      {"id": "respiratory", "specialty": "Hô hấp", "keywords": ["hô hấp", "ho hap"]},
+      {"id": "renal", "specialty": "Thận niệu", "keywords": ["thận niệu", "thận", "than nieu", "renal"]},
+      {"id": "hematology", "specialty": "Huyết học", "keywords": ["huyết học", "huyet hoc", "huyết-học"]},
+      {"id": "gi-nutrition", "specialty": "Tiêu hóa - Dinh dưỡng", "keywords": ["tiêu hóa", "tiêu-hoá", "dinh dưỡng", "dinh duong", "gastro"]},
+      {"id": "development", "specialty": "Nhi khoa phát triển", "keywords": ["nhi khoa phát triển", "phát triển", "tâm vận", "tiêm chủng", "tiem chung"]},
+      {"id": "general", "specialty": "Tổng hợp", "keywords": ["tổng hợp", "đề tổng hợp", "test chung", "nhi y4 - y23"]}
+    ]
+  }
+}

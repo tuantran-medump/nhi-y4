@@ -272,7 +272,7 @@ def assemble(info: dict) -> str:
     values = {
         "title": info["title"], "lesson": lesson, "society": info.get("society") or "Không áp dụng",
         "date": datetime.date.today().isoformat(),
-        "label": "" if info.get("book") else "> Ngoài giáo trình: bài này không có trong Nhi Khoa Tập 1, 2.",
+        "label": "" if info.get("book") else "> " + common.profile().get("pdf_labels", {}).get("outside_book", ""),
         "body": body, "missing": missing or EMPTY,
     }
     for key in ("summary", "approach", "experience", "exam", "conflicts"):
