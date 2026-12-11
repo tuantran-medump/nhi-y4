@@ -1,0 +1,41 @@
+# Nhi Y4: tiến độ
+
+Cập nhật: 2026-12-11. Quy tắc: `PROJECT.md`. Chỉ agent điều phối (thường là Claude) sửa file này; agent làm việc trên nhánh riêng ghi `HANDOFF.md` trong worktree của mình. Chuyển từ `HANDOFF.md` cũ ngày 2026-12-11 (bản cũ xem git `880f3cc`).
+
+## Việc đang dở
+
+- **Review bệnh án VP–tiêu chảy cấp, mục F** · agy · worktree `C:\Users\Admin\orca\nhi-y4-agy-benhan` (`agy/review-benh-an`, chỉ có file chưa theo dõi trong `on-tap/benh-an-*`). Chờ người dùng tự chạy: `cd C:\Users\Admin\orca\nhi-y4-agy-benhan` rồi `agy -p "Đọc on-tap/benh-an-vp-tcc/.agy-brief.md và làm đúng theo đó" --model gemini-4-neon-medium --mode accept-edits`; xong thì Claude tổng hợp vào báo cáo `docs/reports/2026-12-08-review-benh-an-tcc-viem-phoi.md`. **Không xóa worktree này** trước khi xong.
+- **hoctap (sản phẩm học tập)** · worktree `C:\Users\Admin\orca\nhi-y4-hoctap` (`claude/hoc-tap-giai-doan-2`), có commit chưa merge, và `build_tong.py`, `viettat.py` chưa commit. Nội dung ở `toolbox/hoctap/content/`, PDF ở `out/` (không vào git). Dựng: `python build_cheatsheet.py content/<TÊN>.md --style warm --out out --pdf` (bắt buộc `--out out`).
+  - Đã có PDF chưa chép lên OneDrive/Drive/artifact: `out/TIEM-CHUNG-warm.pdf` (6 trang, cần soát cột tháng Imojev/MMR, viết tắt, chưa chạy `check_sources`), `out/DD-tong-warm.pdf` (29 trang, có mục lục và bảng viết tắt).
+  - Đã đặt trước đó: Cheatsheet Dinh dưỡng 10 bài, hai tờ tiếp cận (đau bụng cấp, nôn ói), HCTH, VCTC ở OneDrive `NHI_Y4_SAP_XEP/Cheatsheet/`.
+- **Ôn tập** · `on-tap/` (không vào git): 2 bộ × 200 câu tự luận tiêu hóa/dinh dưỡng/tiêm chủng/tâm vận, đáp án chưa dò từng câu với sách (tâm vận lấy từ OCR thô); poster tư vấn nuôi dưỡng.
+- **kb-y4** (`C:\Users\Admin\orca\kb-y4`, không có remote): chờ người dùng duyệt 16 cạnh lấy trang theo `<<pN>>` (`kb-y4\review\edges-moi-2026-11-24.md`). HCTH.md dòng 102/125/132 chưa tách được trang; vế "giảm liều khi creatinin tăng >30%" đang ở mục kháng corticoid trong khi nguồn đặt ở mục tái phát thường xuyên. Excalidraw chưa kiểm giao diện tương tác.
+- **Thử model qua OpenRouter** · chưa bắt đầu, chờ người dùng có `OPENROUTER_API_KEY` và nhắn "chạy bài thử API" (mới được gửi nội dung giáo trình ra ngoài). Model: Qwen 3.6 27B, Qwen 3.6 35B-A3B, Gemma 4 31B, gpt-oss-120b, DeepSeek V4.1 Flash. Đề xuất chờ gật: viết `toolbox/kho/bakeoff/or_run.py` (key từ biến môi trường), chấm bằng `score.py` (đáp án 56 chú thích; mốc Sonnet 46, Hydrogen 41, Haiku ~30). OCR: `toolbox/kho/bench_neon/G1-B04/`. Ngưỡng mua máy: ≥35/56.
+
+## Chờ quyết
+
+- **Chuyển sang agent-kit v1.0.0** · nhánh `claude/kit-upgrade` (worktree `C:\Users\Admin\orca\nhi-y4-kit-upgrade`): chờ người dùng đồng ý merge vào `main` và push.
+- File chưa theo dõi ở `main` từ trước: `debug.log`, `extra_data.py`, `ocr-qwen-test.png`, `on-tap/`, `docs/reports/`, `docs/superpowers/{assets,plans/2026-11-24-*,specs/2026-11-24-*}`, `toolbox/data/{gaps,ink_cache,lesson_sources,manifest,pagemap_*,progress}`: giữ, commit hay bỏ.
+- kb-y4: tạo remote; xóa nhánh thừa `claude/kb-giai-doan-1` (cùng commit với `main`).
+- Đề xuất chưa quyết: luật ô gộp nhiều cột trong `toolbox/templates/prompts/blocks.md`; thử DeepSeek-OCR 3B (RX 6600) so với Qwen3.5-9B; cheatsheet Viêm mạch máu IgA; hộp nhân trắc cho cheatsheet B05; bài học Tiêm chủng dựng lại 27 trang (người dùng nói "chưa cần làm" 2026-12-08); xóa `.agy-brief.md` cũ ở gốc worktree hoctap.
+- Còn mở: ghi chú viết tay trong CBL đau bụng/nôn; đau bụng mạn/tái diễn; kiểm chéo bằng Opus hai tờ tiếp cận; 283 lời giải đề còn thiếu; bài trắc nghiệm B07 có đáp án Q1, Q5 mâu thuẫn bài giảng (cần hỏi giảng viên); cheatsheet Dinh dưỡng Bài 1 và 9 (người dùng nói 10 bài là đủ); xóa artifact pretest cũ của subagent (`DtVP2kofbyj2XmQbDETGNW`); cài đọc ảnh trên Mac mini; luật `read_ink.md` mới chưa chạy thử lại trên ảnh t018 của G1-B04; các mục "Cần bổ sung" cần bịa nội dung sách thì để nguyên.
+
+## Bảng việc
+
+| # | Việc | Spec / plan | Trạng thái |
+|---|---|---|---|
+| 1 | Bài học chuẩn theo lô chuyên khoa | `toolbox/PLAYBOOK.md`, `toolbox/docs/plan-toolbox.md` | Dinh dưỡng, Huyết học: chờ người dùng review |
+| 2 | hoctap + kb-y4 giai đoạn 1–3 | `docs/superpowers/plans/2026-11-24-kb-y4-giai-doan-*.md` | Xong (gói research vào agent-kit) |
+
+## Đã deploy
+
+- _(không có deploy; sản phẩm đặt thủ công lên OneDrive/Drive)_
+
+## Lịch sử
+
+- 2026-12-08 · review 2 bệnh án tiêu chảy (`docs/reports/2026-12-08-*.md`, chỉ góp ý); ngân hàng câu hỏi 2 × 200 câu; cheatsheet Tiêm chủng; Dinh dưỡng tổng 29 trang.
+- 2026-12-02 · cheatsheet Dinh dưỡng 10 bài (OneDrive, Drive, artifact); quy tắc cheatsheet đúng mẫu vào PLAYBOOK §7.6; commit và push PLAYBOOK, `drive_links.csv`, `ocr_dict.tsv`.
+- 2026-11-29 · link Drive khối Tiêu hóa–Dinh dưỡng (G2-B01…B12, mẫu B14); hai tờ tiếp cận đau bụng cấp, nôn ói.
+- 2026-11-24 · kb-y4 giai đoạn 1 (55 thực thể, 84 cạnh), hoctap giai đoạn 2 (ba phong cách, merge `87c5cae`), giai đoạn 3 (gói `research` của agent-kit).
+- 2026-11-19 · chọn model agy: `review`, `ink` dùng Neon (`6c3d163`); `blocks`, `cards`, `compose`, `layout` giữ Hydrogen.
+- Cheatsheet HCTH, VCTC (`toolbox/kho/cheatsheet/`, repo `nhi-y4-bai-hoc` `80ab7b7`).

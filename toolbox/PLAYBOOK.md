@@ -2,7 +2,7 @@
 
 Trạng thái: Bước 1 (playbook) đã duyệt 2026-11-11. Bước 2 (toolbox) và Bước 3 (checklist) đã dựng, chờ người dùng xem. Chưa soạn bài nào.
 
-Cách dùng: agent đọc mục 1, 2 và 7 ở đầu mỗi phiên, các mục khác chỉ đọc khi tới bước đó.
+Cách dùng: agent đọc mục 1, 2 và 7 ở đầu mỗi phiên, các mục khác chỉ đọc khi tới bước đó. Quy tắc agent chung (vai trò, giao việc, bàn giao) ở `PROJECT.md`, tiến độ ở `PROGRESS.md` (từ 2026-12-11, thay `HANDOFF.md`).
 
 ## 1. Mục tiêu và phạm vi
 
