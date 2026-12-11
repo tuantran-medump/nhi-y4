@@ -53,6 +53,16 @@ def _ask(png: bytes, url: str, prompt: str, temperature: float, timeout: int) ->
     return text, ch.get("finish_reason")
 
 
+def ask_text(prompt: str, url: str, max_tokens: int = 160, timeout: int = 300) -> str:
+    """Send a text-only prompt; thinking is disabled for Qwen chat templates."""
+    body = {"messages": [{"role": "user", "content": prompt}], "temperature": 0,
+            "max_tokens": max_tokens, "chat_template_kwargs": {"enable_thinking": False}}
+    req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        ch = json.loads(r.read())["choices"][0]
+    return re.sub(r"<think>.*?</think>", "", ch["message"].get("content") or "", flags=re.S).strip()
+
+
 def ocr_page(png: bytes, url: str, timeout: int = 1800) -> str:
     """Chép một trang. Lặp hoặc bị cắt thì hỏi lại một lần; vẫn hỏng thì báo Degenerate."""
     for prompt, temp in ((PROMPT, 0), (PROMPT + RETRY_NOTE, 0.3)):
@@ -98,6 +108,9 @@ class Server:
 
     def ocr(self, png: bytes) -> str:
         return ocr_page(png, self.url)
+
+    def ask(self, prompt: str, max_tokens: int = 160) -> str:
+        return ask_text(prompt, self.url, max_tokens=max_tokens)
 
     def __exit__(self, *exc):
         if self.proc and self.proc.poll() is None:
