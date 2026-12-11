@@ -14,7 +14,6 @@ Cập nhật: 2026-12-11. Quy tắc: `PROJECT.md`. Chỉ agent điều phối (t
 
 ## Chờ quyết
 
-- **Chuyển sang agent-kit v1.0.0** · nhánh `claude/kit-upgrade` (worktree `C:\Users\Admin\orca\nhi-y4-kit-upgrade`): chờ người dùng đồng ý merge vào `main` và push.
 - File chưa theo dõi ở `main` từ trước: `debug.log`, `extra_data.py`, `ocr-qwen-test.png`, `on-tap/`, `docs/reports/`, `docs/superpowers/{assets,plans/2026-11-24-*,specs/2026-11-24-*}`, `toolbox/data/{gaps,ink_cache,lesson_sources,manifest,pagemap_*,progress}`: giữ, commit hay bỏ.
 - kb-y4: tạo remote; xóa nhánh thừa `claude/kb-giai-doan-1` (cùng commit với `main`).
 - Đề xuất chưa quyết: luật ô gộp nhiều cột trong `toolbox/templates/prompts/blocks.md`; thử DeepSeek-OCR 3B (RX 6600) so với Qwen3.5-9B; cheatsheet Viêm mạch máu IgA; hộp nhân trắc cho cheatsheet B05; bài học Tiêm chủng dựng lại 27 trang (người dùng nói "chưa cần làm" 2026-12-08); xóa `.agy-brief.md` cũ ở gốc worktree hoctap.
@@ -33,6 +32,7 @@ Cập nhật: 2026-12-11. Quy tắc: `PROJECT.md`. Chỉ agent điều phối (t
 
 ## Lịch sử
 
+- 2026-12-11 · chuyển sang agent-kit v1.0.0 (`HANDOFF.md` → `PROGRESS.md`, `PROJECT.md`), người dùng đồng ý merge và push.
 - 2026-12-08 · review 2 bệnh án tiêu chảy (`docs/reports/2026-12-08-*.md`, chỉ góp ý); ngân hàng câu hỏi 2 × 200 câu; cheatsheet Tiêm chủng; Dinh dưỡng tổng 29 trang.
 - 2026-12-02 · cheatsheet Dinh dưỡng 10 bài (OneDrive, Drive, artifact); quy tắc cheatsheet đúng mẫu vào PLAYBOOK §7.6; commit và push PLAYBOOK, `drive_links.csv`, `ocr_dict.tsv`.
 - 2026-11-29 · link Drive khối Tiêu hóa–Dinh dưỡng (G2-B01…B12, mẫu B14); hai tờ tiếp cận đau bụng cấp, nôn ói.

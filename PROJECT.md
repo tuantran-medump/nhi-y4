@@ -87,6 +87,7 @@ Quy trình ở mục 3–6 là mặc định; agent được đề xuất đổi
 
 - 2026-12-11: tạo từ agent-kit v1.0.0 (kit: 0d7f360).
 - 2026-12-11 · Claude: chuyển từ starter kit cũ (`HANDOFF.md` → `PROGRESS.md`); giữ `toolbox/PLAYBOOK.md` làm quy định nội dung (script và prompt trỏ tới nó). Không dùng `--research` vì mã đã có ở `toolbox/hoctap`, KB ở repo `kb-y4`; quy tắc gói research chép tay vào mục 8.
+- 2026-12-11 · người dùng: Claude tự giao Codex (`codex exec`) theo mục 3 (≤2 luồng, worktree + nhánh riêng).
 
 ## 8. Quy tắc riêng Nhi Y4
 
