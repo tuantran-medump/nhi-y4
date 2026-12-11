@@ -4,7 +4,6 @@ import os
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
 
 from scripts import agy_run
 
@@ -206,12 +205,10 @@ class TestSteps(FakeAgy, unittest.TestCase):
         lock = os.path.join(self.tmp, "kho", agy_run.LOCK_NAME)
         with open(lock, "w") as f:
             f.write(str(os.getpid()))  # tiến trình đang sống
-        with patch.object(agy_run, "_pid_alive", return_value=True):
-            self.assertEqual(agy_run.locked(lambda: 0), 4)
+        self.assertEqual(agy_run.locked(lambda: 0), 4)
         with open(lock, "w") as f:
             f.write("999999")  # tiến trình đã chết
-        with patch.object(agy_run, "_pid_alive", return_value=False):
-            self.assertEqual(agy_run.locked(lambda: 7), 7)
+        self.assertEqual(agy_run.locked(lambda: 7), 7)
         self.assertFalse(os.path.exists(lock))
 
     def test_missing_input_file_stops_before_calling_agy(self):
