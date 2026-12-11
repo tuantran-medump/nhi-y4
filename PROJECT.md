@@ -89,6 +89,8 @@ Quy trình ở mục 3–6 là mặc định; agent được đề xuất đổi
 - 2026-12-11 · Claude: chuyển từ starter kit cũ (`HANDOFF.md` → `PROGRESS.md`); giữ `toolbox/PLAYBOOK.md` làm quy định nội dung (script và prompt trỏ tới nó). Không dùng `--research` vì mã đã có ở `toolbox/hoctap`, KB ở repo `kb-y4`; quy tắc gói research chép tay vào mục 8.
 - 2026-12-11 · người dùng: Claude tự giao Codex (`codex exec`) theo mục 3 (≤2 luồng, worktree + nhánh riêng).
 
+- 2026-12-11 · người dùng: cho phép model local; tách phần riêng của Nhi trong toolbox ra hồ sơ bộ tài liệu để dùng cho Nội; chạy lại quy trình trên Nhi từ file gốc chưa sắp xếp để thử.
+
 ## 8. Quy tắc riêng Nhi Y4
 
 - **agy:** agent không chạy `agy` hay `toolbox/scripts/agy_run.py`; Claude soạn lệnh, người dùng tự chạy từng lệnh, báo xong rồi Claude áp và kiểm (mã thoát 3 thì dừng, không làm thay). agy chỉ sửa tệp (`--mode accept-edits`), không chạy được lệnh shell.
@@ -97,4 +99,4 @@ Quy trình ở mục 3–6 là mặc định; agent được đề xuất đổi
 - **Cheatsheet (người dùng chốt 2026-12-02):** bắt buộc đúng mẫu `toolbox/hoctap` (`CONTRACT.md`, hộp `{hop: ...}`, `{rong}`, kiểu `warm`, PDF), mỗi phần một hộp có tiêu đề riêng, mặc định không ghi mã nguồn; không tự thiết kế trang web mới; mở PDF xem trước khi báo. Chi tiết: `toolbox/PLAYBOOK.md` mục 7.6.
 - **Kiểm trước khi báo xong sản phẩm học tập:** test `toolbox/hoctap`, `check_roundtrip.py` (nếu có bản gốc), `check_fonts.py <pdf> --allow ...`, `check_sources.py`, lưu đồ thì `check_diagram.py`. Bài học: chạy checklist `toolbox/docs/checklist.md`, `check_lesson.py` trả về rỗng.
 - **Git:** nội dung giáo trình (`toolbox/hoctap/content/`, `out/`, `toolbox/kho/`) không vào git vì repo công khai. Không ghi chi tiết bệnh án hay dữ liệu cá nhân của người dùng vào repo. ID tệp Drive trong `toolbox/data/drive_links.csv` sẽ lộ khi commit: hỏi trước.
-- **Công cụ:** không dùng skill `pdf-extract` và subagent `pdf-vision-reader` (dùng công cụ trong `toolbox`). Codex bị sandbox chặn chạy exe (Typst, `mmdc`, Edge, markmap): Claude tự chạy bước dựng; test do Codex viết luôn chạy lại thật. Không dùng harness (worker không thấy `toolbox/kho/` bị gitignore). Không chạy model local khi người dùng chưa bật lại.
+- **Công cụ:** không dùng skill `pdf-extract` và subagent `pdf-vision-reader` (dùng công cụ trong `toolbox`). Codex bị sandbox chặn chạy exe (Typst, `mmdc`, Edge, markmap): Claude tự chạy bước dựng; test do Codex viết luôn chạy lại thật. Không dùng harness (worker không thấy `toolbox/kho/` bị gitignore). Model local được dùng từ 2026-12-11 (người dùng cho phép: Qwen3.5-9B trên máy này, gate Mac mini; gate có người dùng công khai nên xem `/gate/state` trước, `personal:false` thì 1 việc mỗi lúc). Gửi tài liệu ra dịch vụ ngoài vẫn phải hỏi.
