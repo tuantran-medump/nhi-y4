@@ -5,6 +5,8 @@ Cập nhật: 2026-12-11. Quy tắc: `PROJECT.md`. Chỉ agent điều phối (t
 ## Việc đang dở
 
 - **Chạy lại quy trình trên Nhi từ file gốc** · 2026-12-11 · tách hồ sơ + A0 đã merge vào `main` (`b25c1c8`, chưa push; 326/326 test toolbox, 42/42 hoctap). Người dùng: "ok chạy tiếp đi" (2026-12-11). Chưa bắt đầu chạy lại. Các bước:
+  - **Đã làm 2026-12-11 · bước 1:** `--apply` vào `D:\nhi-y4-chay-lai` (387 file, đủ mọi nội dung được xếp; 10 file `a0_sort --apply` bỏ sót do trùng tên hoặc bản đầu "cần xem" chép bằng `D:\nhi-y4-chay-lai-toolbox\extra_copy.py`: cần sửa `apply()`). Home và hồ sơ riêng: `D:\nhi-y4-chay-lai-toolbox` (`NHI_TOOLBOX_HOME`, `TOOLBOX_PROFILE=...\profile.json`). **Bước 3 (với luật hiện tại):** 314 nguồn: 79 đúng, 23 sai loại (20 Notes → Test), 212 "cần xem" (161 slide); `step3.py` cùng thư mục, chạy lại sau bước 2.
+  - **Đang làm bước 2:** Codex, nhánh `codex/a0-phan-loai`, brief `docs/briefs/2026-12-11-a0-phan-loai-model.md`.
   1. `scripts/a0_sort.py D:\Downloads-OneDrive\OneDrive_3_11-10-2026` chạy plan trước (chỉ đọc), rồi `--apply` vào thư mục **ngoài OneDrive và ngoài thư mục gốc** (vd `D:\nhi-y4-chay-lai`; D: còn 46 GB). Đặt `NHI_TOOLBOX_HOME` riêng (chép `data/` nền: lessons, topic_keywords, ocr_dict, pagemap_overrides, external_sources) và `TOOLBOX_PROFILE` riêng trỏ `source_root` vào đó. Không đè `kho/`, `data/`, 30 bài hiện có. `--apply` mới chỉ test trên dữ liệu giả.
   2. File "cần xem" (659/1379; trên tập có đáp án 286/654, chủ yếu thiếu loại): thử model local đọc trang đầu để xếp loại, chấm bằng `--score` với `danh_sach_sap_xep.csv`.
   3. So bằng sha256 với `data/manifest.csv` hiện có: 314 nguồn có rơi đúng tiền tố (S/C/N/R) và chuyên khoa không (tiền tố quyết định mã trích dẫn).
