@@ -1,6 +1,6 @@
 # HANDOFF – nhi-y4
 
-Sổ tay quy trình: `toolbox/PLAYBOOK.md`. Quy tắc agy: chỉ tự chạy `toolbox/scripts/agy_run.py`, từng lệnh một, dừng khi 402/403/429/quota (mã thoát 3).
+Sổ tay quy trình: `toolbox/PLAYBOOK.md`. Quy tắc agy (từ 2026-11-30): agent **không** tự chạy `agy` hay `toolbox/scripts/agy_run.py`; Claude đưa đúng lệnh, người dùng tự chạy từng lệnh một, báo xong rồi Claude mới áp và kiểm. Mã thoát 3 (402/403/429/quota) thì dừng hẳn, không làm thay.
 
 ## Trạng thái đang làm dở (cập nhật 2026-11-24)
 
