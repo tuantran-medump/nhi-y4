@@ -230,7 +230,11 @@ Mục không có nội dung vẫn giữ tiêu đề và ghi "Không có trong ng
 | B2, B2b, B4, B5 | [scripts/agy_run.py](scripts/agy_run.py) | Giao bước cho agy chỉ đọc: `review`, `layout`, `ink`, `cards`, `compose` |
 | B6 | [scripts/b6_pairs.py](scripts/b6_pairs.py), [prompts/compose_extra.md](templates/prompts/compose_extra.md), `data/external_sources.csv` | Cặp dòng sách và chú thích, mâu thuẫn, guideline ngoài |
 | B7 | [scripts/check_lesson.py](scripts/check_lesson.py), [scripts/b7_render.py](scripts/b7_render.py), [scripts/b8_render_b14.py](scripts/b8_render_b14.py) | Kiểm tra, dựng PDF bản sao ⭐ và bản mẫu B14 |
-| A0 | [scripts/a0_sort.py](scripts/a0_sort.py) | Lập bản đồ sắp xếp từ luật trong hồ sơ; chỉ chép khi có `--apply <đích>` |
+| A0 | [scripts/a0_sort.py](scripts/a0_sort.py) | Lập bản đồ từ luật trong hồ sơ. `--apply <đích>` chép theo nội dung, thêm hậu tố nếu trùng tên và ghi `data/sort_apply_log.csv` |
+| A0 | [scripts/a0_classify.py](scripts/a0_classify.py), [scripts/classify_mac.py](scripts/classify_mac.py) | Phân loại các file cần xem, ghi `data/model_map.csv`. Bản Mac dùng `GATE_URL` hoặc `gate_url` trong cấu hình |
+| A0 | [scripts/slide_notes.py](scripts/slide_notes.py), [scripts/docx2pdf.vbs](scripts/docx2pdf.vbs) | Phân Slide, Slide kèm ghi chú, Notes. `--all` mở rộng mẫu; `--list-docx` tạo TSV UTF-16 cho Word. Khi chạy A1, đặt tiền tố `N` cho Slide kèm ghi chú trong hồ sơ |
+| A0 | [scripts/copy_final.py](scripts/copy_final.py) | Áp bản xếp cuối vào `--dest`, ưu tiên luật, dùng kết quả Slide/Notes và giữ file đã chuyển tay |
+| A3 | [scripts/a3_mac.py](scripts/a3_mac.py), [scripts/reuse_kho.py](scripts/reuse_kho.py) | OCR qua gate hoặc dùng lại trang đã OCR từ `--old-home` theo SHA-256 |
 | C3 | [data/drive_links.csv](data/drive_links.csv) | Điền link Drive rồi chạy lại `b7_render.py` |
 | Mọi bước | [scripts/progress.py](scripts/progress.py) | Sổ tiến độ |
 | Lô | [prompts/batch_brief.md](templates/prompts/batch_brief.md) | Luồng chạy một lô (agy + Claude) |
