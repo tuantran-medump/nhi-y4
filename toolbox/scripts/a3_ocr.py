@@ -103,12 +103,12 @@ def ocr_scans(rows: list[dict], root: str, engine=tesseract_conf, min_conf: floa
     return done
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
+def main(argv=None, server_factory=None, description=None) -> None:
+    ap = argparse.ArgumentParser(description=description)
     ap.add_argument("code", help="Mã giáo trình theo hồ sơ hoặc scans")
     ap.add_argument("--sample", "--pages", dest="sample", help="trang PDF, ví dụ 12,130 hoặc 223-240")
-    ap.add_argument("--engine", choices=["tesseract", "vlm"], default="tesseract")
-    a = ap.parse_args()
+    ap.add_argument("--engine", choices=["tesseract", "vlm"], default="vlm" if server_factory else "tesseract")
+    a = ap.parse_args(argv)
     if a.code == "scans":
         root = os.path.join(common.load_config()["source_root"], "Tài liệu")
         print(f"OCR xong {ocr_scans(common.read_csv(common.data_path('manifest.csv')), root)} trang mới")
@@ -120,7 +120,8 @@ def main() -> None:
         print(f"OCR xong {ocr_pages(pdf, a.code, pages)} trang mới")
         return
     from lib import vlm
-    with vlm.Server(common.load_config()["vlm"], log_path=common.kho_path(a.code, "vlm_server.log")) as srv:
+    with (server_factory or vlm.Server)(common.load_config()["vlm"],
+                                        log_path=common.kho_path(a.code, "vlm_server.log")) as srv:
         def engine(png):
             t = time.time()
             try:
@@ -131,7 +132,7 @@ def main() -> None:
             print(f"  trang xong sau {time.time() - t:.0f}s", flush=True)
             return text
         n = ocr_pages(pdf, a.code, pages, engine=engine, redo=True, dpi=VLM_DPI)
-    print(f"Chép lại bằng model đọc ảnh xong {n} trang, server đã tắt")
+    print(f"Chép lại bằng model đọc ảnh xong {n} trang")
 
 
 if __name__ == "__main__":

@@ -20,7 +20,9 @@ from lib import common  # noqa: E402
 
 CITE = re.compile(r"\[([GSCNRE]\d*):p([^\]]+)\]")
 STAR_LINE = re.compile(r"^\s*⭐\s+(.*)$")
-LIST = re.compile(r"^(\s*)([-+*]|\d+\.|[IVXLC]+\.)\s+(.*)$")
+LIST = re.compile(r"^(\s*)([-+*]|\d+\.|[IVXLCDM]+\.)\s+(.*)$")
+ROMAN = re.compile(r"M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})")
+ROMAN_VALUES = dict(I=1, V=5, X=10, L=50, C=100, D=500, M=1000)
 EMPTY = "Không có trong nguồn"
 MARK_CLASS = {"-": "m-dash", "+": "m-plus", "*": "m-star"}
 GLYPH = {"-": "•", "+": "◦", "*": "▪"}
@@ -153,10 +155,43 @@ def _table(rows: list[str], links: dict) -> str:
     return out + "</table>"
 
 
+def _list_matches(lines):
+    """Accept Roman markers only when a consecutive peer confirms the numbering."""
+    matches = {}
+    previous = {}
+    for index, line in enumerate(lines):
+        if not line.strip() or STAR_LINE.match(line) or re.fullmatch(r"\s*<<.*>>\s*", line):
+            continue
+        indent = len(line) - len(line.lstrip())
+        for level in list(previous):
+            if level > indent:
+                del previous[level]
+        match = LIST.match(line)
+        if not match or not match[2][0].isalpha():
+            previous.pop(indent, None)
+            if match:
+                matches[index] = match
+            continue
+        numeral = match[2][:-1]
+        if not ROMAN.fullmatch(numeral):
+            previous.pop(indent, None)
+            continue
+        values = [ROMAN_VALUES[letter] for letter in numeral]
+        number = values[-1] + sum(-left if left < right else left
+                                  for left, right in zip(values, values[1:]))
+        peer = previous.get(indent)
+        if peer and number == peer[0] + 1:
+            matches[peer[1]] = peer[2]
+            matches[index] = match
+        previous[indent] = number, index, match
+    return matches
+
+
 def md_to_html(md: str, links: dict) -> str:
     out: list[str] = []
     depth = 0
     lines = md.split("\n")
+    list_matches = _list_matches(lines)
 
     def close_to(target: int) -> None:
         nonlocal depth
@@ -174,14 +209,15 @@ def md_to_html(md: str, links: dict) -> str:
         if star:  # ghi chú mâu thuẫn nằm trong ý phía trên, không cắt danh sách
             out.append(f'<div class="star"><span class="star-mark">⭐</span> {_item(tidy_citations(star.group(1)), links)}</div>')
             continue
-        m = LIST.match(line)
+        m = list_matches.get(i - 1)
         if m and not line.lstrip().startswith("**"):
             level = len(m.group(1)) // 2 + 1
             marker, text = m.group(2), tidy_citations(m.group(3))
             if CAPTION.match(text):
                 close_to(0)
-                if BARE_CAPTION.fullmatch(text) and i < len(lines) and LIST.match(lines[i]):
-                    text = tidy_citations(text.split(" [")[0] + " " + LIST.match(lines[i]).group(3)
+                following = list_matches.get(i)
+                if BARE_CAPTION.fullmatch(text) and following:
+                    text = tidy_citations(text.split(" [")[0] + " " + following.group(3)
                                           + "".join(CITE_ANY.findall(text)))
                     i += 1
                 out.append(f'<p class="caption">{_inline(text, links)}</p>')

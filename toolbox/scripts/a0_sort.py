@@ -1,13 +1,14 @@
 """A0: conservative, profile-driven file sorting. Source files are only read."""
 import argparse
-import hashlib
 import os
 import re
-import shutil
 import sys
+import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from lib import common
+from lib.file_copy import available_names, copy_exclusive, sha256
 
 FIELDS = ["folder", "name", "source", "rule", "type", "specialty", "type_review", "specialty_review",
           "needs_review", "sha256", "size", "mtime_ns", "duplicate"]
@@ -102,16 +103,13 @@ def plan(root: str, rules: list[dict] | dict, exclude_dirs: list[str] | None = N
                 rule = ";".join(sorted({i for _, i in hits}))
                 type_value, specialty_value = "", ""
                 type_review = specialty_review = uncertain
-            h = hashlib.sha256()
-            with open(path, "rb") as f:
-                for chunk in iter(lambda: f.read(1 << 20), b""):
-                    h.update(chunk)
+            digest = sha256(path)
             st = os.stat(path)
             files.append({"folder": folder, "name": name, "source": os.path.abspath(path), "rule": rule,
                           "type": type_value, "specialty": specialty_value,
                           "type_review": "yes" if type_review else "no",
                           "specialty_review": "yes" if specialty_review else "no",
-                          "needs_review": "yes" if uncertain else "no", "sha256": h.hexdigest(),
+                          "needs_review": "yes" if uncertain else "no", "sha256": digest,
                           "size": st.st_size, "mtime_ns": st.st_mtime_ns, "duplicate": ""})
     first = {}
     for row in files:
@@ -121,20 +119,53 @@ def plan(root: str, rules: list[dict] | dict, exclude_dirs: list[str] | None = N
     return files
 
 
-def apply(rows: list[dict], destination: str) -> int:
-    copied = set()
+def apply(rows: list[dict], destination: str, log_path=None) -> int:
+    destination = Path(destination).resolve()
+    log_path = log_path or destination.with_name(destination.name + "_apply_log.csv")
+    wanted = {row["sha256"] for row in rows if row["needs_review"] == "no"}
+    sizes = {int(row["size"]) for row in rows if row["sha256"] in wanted}
+    placed = {}
+    for folder, dirs, names in os.walk(destination):
+        dirs.sort()
+        for name in sorted(names):
+            path = Path(folder) / name
+            if path.is_file() and path.stat().st_size in sizes:
+                digest = sha256(path)
+                if digest in wanted:
+                    placed.setdefault(digest, path)
+
+    log = []
     count = 0
     for row in rows:
-        if row["needs_review"] == "yes" or row["duplicate"]:
-            continue
-        target_dir = os.path.join(destination, row["folder"])
-        os.makedirs(target_dir, exist_ok=True)
-        target = os.path.join(target_dir, row["name"])
-        if os.path.exists(target):
-            continue
-        shutil.copy2(row["source"], target)
-        copied.add(row["sha256"])
-        count += 1
+        digest = row["sha256"]
+        target = placed.get(digest, "")
+        action = "skipped"
+        if row["needs_review"] == "yes":
+            reason = "needs_review"
+        elif target:
+            reason = "content_already_present"
+        else:
+            target_dir = destination / row["folder"]
+            target_dir.mkdir(parents=True, exist_ok=True)
+            preferred = target_dir / row["name"]
+            for target in available_names(preferred):
+                if target.is_symlink() or target.is_dir():
+                    continue
+                try:
+                    copy_exclusive(row["source"], target)
+                except FileExistsError:
+                    if sha256(target) == digest:
+                        reason = "content_already_present"
+                        break
+                    continue
+                action = "copied"
+                reason = "name_collision" if target != preferred else "classified"
+                count += 1
+                break
+            placed[digest] = target
+        log.append(dict(source=row["source"], target=str(target), sha256=digest,
+                        action=action, reason=reason))
+    common.write_csv(os.path.abspath(log_path), log, ["source", "target", "sha256", "action", "reason"])
     return count
 
 
@@ -184,7 +215,8 @@ def main() -> None:
     rows = plan(root, sort_rules, profile.get("exclude_dirs", []))
     common.write_csv(common.data_path("sort_map.csv"), rows, FIELDS)
     if args.apply:
-        print(f"Đã chép {apply(rows, args.apply)} file (không ghi đè).")
+        log_path = common.data_path("sort_apply_log.csv")
+        print(f"Đã chép {apply(rows, args.apply, log_path)} file. Log: {log_path}")
     if args.score:
         result = score(rows, common.read_csv(args.score), root)
         print(f"Khớp {result['matched']}; đúng {result['correct']}/{result['placed']} ({result['accuracy']:.1%}); cần xem {result['review']}/{result['matched']} ({result['review_rate']:.1%})")
