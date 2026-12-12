@@ -21,9 +21,19 @@ class TestHtml(unittest.TestCase):
         self.assertIn('class="m-star"', html)
 
     def test_numbered_marker_kept_verbatim(self):
-        html = b7_render.md_to_html("1. một\nI. hai", {})
+        html = b7_render.md_to_html("1. Một\nI. Hai\n  - Ý con\nII. Ba\nIII. Bốn", {})
         self.assertIn('data-m="1."', html)
         self.assertIn('data-m="I."', html)
+        self.assertIn('data-m="II."', html)
+        self.assertIn('data-m="III."', html)
+
+    def test_multiple_choice_letters_keep_paragraph_style(self):
+        options = ["A", "B", "C", "D", "I", "V", "X", "L", "M"]
+        markdown = "\n".join(f"{letter}. Đáp án mẫu" for letter in options)
+        html = b7_render.md_to_html(markdown, {})
+        self.assertNotIn("<li", html)
+        for letter in options:
+            self.assertIn(f"<p>{letter}. Đáp án mẫu</p>", html)
 
     def test_table(self):
         html = b7_render.md_to_html("| A | B |\n|---|---|\n| 1 | 2 |", {})
