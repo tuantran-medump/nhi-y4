@@ -1,6 +1,8 @@
 # Nhi Y4: tiến độ
 
-Cập nhật: 2026-12-11. Quy tắc: `PROJECT.md`. Chỉ agent điều phối (thường là Claude) sửa file này; agent làm việc trên nhánh riêng ghi `HANDOFF.md` trong worktree của mình. Chuyển từ `HANDOFF.md` cũ ngày 2026-12-11 (bản cũ xem git `880f3cc`).
+Chỉ huy hiện tại: chưa xác nhận · quota còn: chưa có số liệu để so sánh
+
+Cập nhật: 2026-12-12. Chỉ Chỉ huy sửa file này theo `PROJECT.md` mục 3 và 5. Người làm trên nhánh riêng ghi `HANDOFF.md` trong worktree. Chuyển từ `HANDOFF.md` cũ ngày 2026-12-11 (bản cũ xem git `880f3cc`).
 
 ## Việc đang dở
 

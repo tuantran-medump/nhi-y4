@@ -5,8 +5,9 @@
 2. `PROGRESS.md` mục "Việc đang dở".
 3. Nếu worktree đang mở có `HANDOFF.md`: đọc nó và làm tiếp, không làm lại phần đã xong.
 
-Tóm tắt cho Codex và Antigravity khi được giao việc:
+- Xác định Chỉ huy, Người làm và Người kiểm theo `PROJECT.md` mục 3. Chỉ Chỉ huy hiện tại sửa `PROGRESS.md` và đề nghị merge.
 - Chỉ sửa file brief cho phép, trong worktree và nhánh được giao. Không push, merge, deploy.
 - Trước khi báo xong: chạy lệnh kiểm ở `PROJECT.md` mục 1, báo số thật; commit trên nhánh.
-- Phải dừng giữa chừng hoặc sắp hết quota: skill `session-handoff` (ghi `HANDOFF.md`, commit `wip:`).
-- Thấy quy trình không hợp: đề xuất trong báo cáo theo `PROJECT.md` mục 7, không tự sửa `PROJECT.md`.
+- Khi bàn giao, theo `PROJECT.md` mục 5 và skill `session-handoff`. Dùng mẫu 8 mục và commit `wip:` trên nhánh việc nếu phải dừng giữa chừng.
+- Chỉ người dùng tự chạy `agy`. Agent soạn brief và lệnh, chờ người dùng báo xong rồi kiểm.
+- Thấy quy trình không hợp: Người làm và Người kiểm đề xuất trong báo cáo theo `PROJECT.md` mục 7. Chỉ huy cập nhật quy trình theo mục đó.

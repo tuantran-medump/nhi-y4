@@ -20,38 +20,57 @@ Mọi agent (Claude, Codex, Antigravity) đọc trang này đầu mỗi phiên, 
 
 ## 3. Vai trò và giao việc
 
-| Việc | Ai làm |
-|---|---|
-| Hỏi người dùng, chốt quyết định, spec ngắn, chia việc, review, merge (khi được đồng ý) | Claude (điều phối, ~10% token) |
-| Code, test, build, sửa nhỏ, script, QA, plan chi tiết từng bước | Codex (~60%) |
-| Bản vẽ giao diện, nội dung dài, art, việc sinh hàng loạt | Antigravity / agy (~30%) |
+Mỗi việc có ba vai. Việc nhỏ có thể gộp vai. Việc rủi ro cao (xác thực, dữ liệu, deploy, spec mới) phải có kiểm độc lập.
 
-- Claude được tự chạy `codex exec` cho dự án này, **tối đa 2 luồng cùng lúc**, mỗi luồng một worktree + nhánh riêng, không trùng file.
-- Thứ tự giao việc: mặc định Codex qua `codex exec`; dùng Orca worker (`orchestration`/`orca-cli`) khi người dùng muốn xem hoặc trả lời giữa chừng, hoặc việc dài có điểm cần quyết. Chưa dùng `harness run`.
-- `agy` chỉ do người dùng tự chạy (từ 2026-11-30): agent soạn brief và lệnh, chờ người dùng báo xong rồi kiểm. Riêng Antigravity được gọi model Google làm subagent (2026-12-09).
-- Gặp hết quota, lỗi 402/403/429, mã thoát 3 hoặc thiếu RAM thì dừng hết và báo người dùng; không tự làm thay khi chưa được đồng ý.
+| Vai | Trách nhiệm |
+|---|---|
+| Chỉ huy | Chốt mục tiêu và quyết định, viết spec khi cần, chia việc, nghiệm thu, cập nhật `PROGRESS.md`, xin người dùng đồng ý trước khi merge. |
+| Người làm | Thực hiện trong worktree và nhánh `<agent>/<việc>`; commit và bàn giao khi dừng. |
+| Người kiểm | Chạy lại lệnh kiểm và điền cột "Chứng minh". Tách khỏi Người làm, trừ việc nhỏ. Việc rủi ro cao cần agent thứ ba hoặc script độc lập. |
+
+- Ba agent có quyền ngang nhau đọc `PROJECT.md`, `PROGRESS.md`, `HANDOFF.md`, làm/commit trên nhánh việc và ghi bàn giao. Chỉ Chỉ huy hiện tại sửa `PROGRESS.md` và đề nghị merge; không agent nào push, merge hoặc deploy khi chưa có đồng ý.
+- Người dùng chỉ định Chỉ huy hoặc đặt trần quota thì theo đó. Nếu không chỉ định, agent còn quota nhiều nhất làm Chỉ huy. Nếu thiếu quota để so sánh, hỏi người dùng. Ghi Chỉ huy và ghi chú quota ở đầu `PROGRESS.md`. Chọn Người làm theo công cụ cần dùng, quota còn và độ lớn ngữ cảnh.
+- Kênh giao việc:
+
+| Từ → tới | Claude | Codex | Antigravity |
+|---|---|---|---|
+| Claude | — | `codex exec` (tối đa 2 luồng; mỗi luồng worktree/nhánh riêng) | Soạn brief và lệnh để người dùng chạy. |
+| Codex | Orca `agent launch --agent claude` hoặc `claude -p` (sau khi T0 thử đạt) | — | Soạn brief và lệnh để người dùng chạy. |
+| Antigravity | `claude -p` | `codex exec` | — |
+
+Mọi kênh chưa xác nhận thì dừng và báo người dùng. Không đoán cờ hay dùng cờ bỏ qua quyền. Người dùng có thể mở phiên agent khác bằng lệnh dán sẵn. **Chỉ người dùng tự chạy `agy`**. Agent soạn brief và lệnh, chờ người dùng báo xong rồi kiểm. Trong Antigravity, chính agy được gọi model Google làm subagent.
+
+**Biến thể Nhi Y4**
+
+- Claude đã được người dùng cho phép tự chạy `codex exec`, tối đa hai luồng, mỗi luồng một worktree và nhánh riêng, không trùng file. Khi Claude giao Codex, mặc định dùng CLI. Dùng Orca worker (`orchestration`/`orca-cli`) khi người dùng muốn xem hoặc trả lời giữa chừng, hoặc việc dài có điểm cần quyết. Không dùng harness theo mục 8. Các kênh CLI khác trong bảng cần xác nhận trước khi dùng tại Nhi Y4.
+- Khi giao qua `agy`, theo giới hạn `--mode accept-edits` ở mục 8. Nếu agy thoát mã 3 thì dừng job, báo và chờ người dùng quyết.
+
+- Giao bước dựng hoặc chụp QA cho agent chạy được công cụ cần thiết (Typst, `mmdc`, Edge, markmap). Có thể giao đọc ảnh hoặc tài liệu dài, soạn nội dung dài cho Antigravity qua người dùng khi còn quota Google.
+- Khi hết quota, lỗi 402/403/429, mã thoát 3 hoặc thiếu RAM, dừng phần việc liên quan, bàn giao và báo; không tự nhận thay vai người khác.
+
+Khi chạy `codex exec`, dùng brief qua stdin, tối đa hai luồng cùng lúc; không để hai agent sửa cùng file. Với Orca worker hoặc harness, theo đúng brief và giới hạn trong mục này.
 
 | Tình huống hết quota | Ai đề xuất làm tiếp | Chỉ làm gì trước khi người dùng đồng ý |
 |---|---|---|
-| Claude hết | Codex hoặc agy nêu lựa chọn để người dùng quyết | Chỉ ghi tiến độ, soạn brief/lệnh; không tự nhận việc thay Claude |
-| Codex hết | Claude nêu lựa chọn để người dùng quyết | Chỉ ghi tiến độ, soạn brief/lệnh; không tự tiếp tục phần Codex |
-| agy hết | Claude nêu lựa chọn để người dùng quyết | Chỉ ghi tiến độ, soạn brief/lệnh; không tự tiếp tục phần agy |
-| Claude và Codex cùng hết | agy nêu lựa chọn; nếu agy cũng hết, người dùng quyết | Chỉ ghi tiến độ, soạn brief/lệnh; không tự nhận việc của agent khác |
+| Người làm hoặc Người kiểm hết | Chỉ huy đề xuất người thay | Ghi bàn giao, soạn brief và lệnh |
+| Chỉ huy hết | Agent còn quota đề xuất để người dùng chọn Chỉ huy mới | Ghi thông tin bàn giao, soạn brief và lệnh |
+| Cả ba hết | Người dùng quyết khi nào làm tiếp | Lưu trạng thái nếu còn thời gian |
 - Cách gọi Codex: brief để trong file và truyền qua stdin, vd `codex.cmd exec -C <worktree> -s workspace-write -o <báo-cáo.md> < brief.md`. Không truyền brief nhiều dòng qua tham số, vì `codex.cmd` (cmd.exe) cắt ở dòng đầu. Chạy nền thì luôn có stdin (không có sẽ treo ở "Reading additional input from stdin"). Ngay sau khi chạy, kiểm log thấy đủ brief (vd có mục "Kiểm").
-- Sandbox Codex trên Windows khóa mọi thư mục tên `.git` (kể cả khi cấp `--add-dir <repo>/.git`), nên mặc định không commit được (`index.lock`). Để Codex tự commit trên nhánh việc, thêm 4 cờ (lab thử 2026-12-11, codex-cli 0.170.0): `--add-dir <repo>/.git/worktrees/<tên-worktree> --add-dir <repo>/.git/objects --add-dir <repo>/.git/refs --add-dir <repo>/.git/logs`. Cảnh báo `packed-refs.lock` không chặn commit. Cái giá: Codex ghi được `refs` chung, nên **trước khi giao ghi lại `git rev-parse main`, nghiệm thu kiểm `main` không đổi**. Sandbox đọc được file ngoài worktree nhưng không mở được trình duyệt headless; nếu Codex vẫn không commit được thì Claude chạy `scripts/after-codex.cmd <worktree> "<lệnh kiểm>" ["<thông điệp commit>"]` để chạy kiểm, in diff và commit trên nhánh việc. Bỏ phần Codex ghi vào file tiến độ chỉ để báo "không commit được".
+- Để Codex commit trong worktree liên kết trên Windows, cấp bốn đường dẫn (lab thử với codex-cli 0.170.0): `--add-dir <repo>/.git/worktrees/<tên-worktree> --add-dir <repo>/.git/objects --add-dir <repo>/.git/refs --add-dir <repo>/.git/logs`. Nếu sandbox vẫn chặn Git, Chỉ huy hoặc người dùng có quyền có thể chạy `scripts/after-codex.cmd <worktree> "<lệnh kiểm>" ["<thông điệp commit>"]` để kiểm và commit trên nhánh việc.
 - Việc nhỏ (≤ 3 lượt gọi công cụ) thì tự làm, không giao.
 - Mỗi việc một worktree + nhánh: `codex/<việc>`, `agy/<việc>`, `claude/<việc>`. Hai agent không sửa cùng file cùng lúc. Bị chê hoặc hết quota thì làm lại từ nhánh chính, không vá chồng.
 - Brief theo `docs/briefs/_TEMPLATE.md`: mục tiêu, bối cảnh đã xác minh, file được sửa, file không được sửa, lệnh kiểm, báo cáo cần có. Brief chỉ dẫn đường dẫn, không dán nội dung dài.
-- Nghiệm thu sau Codex: `main` không đổi so với lúc giao; chỉ tin `git diff --stat`, kết quả lệnh kiểm chạy lại và 1–2 ảnh; không tin lời báo cáo. Đọc từng file chỉ khi có lỗi.
+- Ghi `git rev-parse main` trước khi giao. Khi nghiệm thu, đối chiếu `main`, xem diff, chạy lại lệnh kiểm và đối chiếu ảnh QA nếu có.
+- **Biến thể Nhi Y4:** khi nghiệm thu sau Codex, đối chiếu `git diff --stat`, lệnh kiểm chạy lại và 1–2 ảnh khi có QA. Đọc từng file khi có lỗi. Cảnh báo `packed-refs.lock` từng xuất hiện mà commit vẫn thành công. Bốn đường dẫn cấp cho Codex cho phép ghi refs chung, vì vậy việc kiểm `main` trước và sau khi giao là bắt buộc. Theo mục 8 để chọn người chạy dựng hoặc QA khi sandbox chặn headless.
 
 ## 4. Pipeline mặc định
 
-1. **Hỏi và chốt** (Claude): mục tiêu, phạm vi, điều người dùng đã quyết, ghi vào `PROGRESS.md` kèm ngày.
-2. **Thiết kế** (nếu có giao diện, agy vẽ, Claude chấm): người dùng duyệt trước khi code.
-3. **Spec** (Claude): `docs/specs/YYYY-MM-DD-<việc>.md` theo mẫu: quyết định + ca kiểm dạng "Khi … thì … phải …", tối đa khoảng 1 trang / 10 ca. Còn "Câu hỏi mở" chưa trả lời thì chưa sang bước 4.
-4. **Plan** (Codex viết từ spec, Claude duyệt mục lục và ca kiểm): `docs/plans/YYYY-MM-DD-<việc>.md`.
-5. **Làm** (Codex/agy trong worktree), mỗi đợt commit trên nhánh việc.
-6. **Nghiệm thu** (Claude): diff, lệnh kiểm, ảnh QA; **khớp spec**: điền cột "Chứng minh" cho từng ca kiểm (test, lệnh hoặc ảnh); ca nào chưa có chứng minh thì việc chưa xong. Sửa nhỏ hoặc giao lại tối đa một lần.
+1. **Hỏi và chốt**. Chỉ huy chốt mục tiêu và phạm vi với người dùng, ghi quyết định kèm ngày vào `PROGRESS.md`.
+2. **Thiết kế** (nếu có giao diện). Người làm dựng bản vẽ, Người kiểm rà soát, người dùng duyệt trước khi code.
+3. **Spec**. Chỉ huy dùng mẫu `docs/specs/YYYY-MM-DD-<việc>.md`, ghi quyết định và ca kiểm dạng "Khi … thì … phải …", tối đa khoảng 1 trang / 10 ca. Trả lời hết "Câu hỏi mở" trước bước 4.
+4. **Plan**. Người làm viết `docs/plans/YYYY-MM-DD-<việc>.md` từ spec. Chỉ huy duyệt mục lục và ca kiểm.
+5. **Làm**. Người làm thực hiện trong worktree, mỗi đợt commit trên nhánh việc.
+6. **Nghiệm thu**. Người kiểm xem diff, chạy lệnh kiểm, xem ảnh QA và điền từng ô "Chứng minh" (test, lệnh hoặc ảnh). Chỉ huy nghiệm thu khi đủ bằng chứng. Sửa nhỏ hoặc giao lại tối đa một lần.
 7. **Merge, deploy** khi người dùng đồng ý; cập nhật `PROGRESS.md` (mã commit, mã deploy).
 
 Việc nhỏ hoặc sửa lỗi được đi tắt (bỏ 2–4) nhưng vẫn phải qua 6 và 7.
@@ -60,10 +79,12 @@ Việc nhỏ hoặc sửa lỗi được đi tắt (bỏ 2–4) nhưng vẫn ph�
 
 ## 5. Bàn giao
 
-- Cuối phiên, khi người dùng nói "bàn giao", khi sắp hết quota hoặc phải dừng giữa chừng: dùng skill `session-handoff` của agent đó.
-- Agent làm việc được giao trên nhánh riêng: ghi `HANDOFF.md` ở gốc worktree, commit `wip:` trên nhánh đó; không sửa `PROGRESS.md` (Claude cập nhật). Làm xong hẳn thì xóa `HANDOFF.md` khỏi nhánh trước khi báo xong.
-- Agent điều phối hoặc làm trực tiếp với người dùng: ghi vào `PROGRESS.md`.
-- Không đọc lại transcript phiên cũ để tìm tiến độ. Điều gì chưa ghi vào file thì coi như mất.
+- Khi người dùng yêu cầu, sắp hết quota hoặc phải dừng giữa chừng, mọi agent dùng cùng mẫu `docs/HANDOFF_TEMPLATE.md`. Việc trên nhánh riêng ghi `HANDOFF.md` ở gốc worktree; Chỉ huy ghi cùng 8 mục vào phần "Việc đang dở" trong `PROGRESS.md`.
+- Bàn giao phải có 8 mục: (1) người giao → người nhận và lý do; (2) mục tiêu và quyết định người dùng đã chốt; (3) việc đã xong kèm mã commit; (4) việc kế theo thứ tự; (5) file được/không được sửa; (6) lệnh kiểm và kết quả gần nhất; (7) `git rev-parse main` lúc giao và trạng thái worktree; (8) việc người dùng cần làm, gồm lệnh dán nếu có.
+- Tạo khung bằng `node scripts/handoff-new.mjs --from <agent> --to <agent> --reason "<lý do>"`. Điền mục còn trống rồi commit `wip:` trên nhánh việc trước khi dừng. Chạy `node scripts/handoff-check.mjs HANDOFF.md` để kiểm đủ mục và commit `wip:` gần nhất. Làm xong hẳn thì xóa `HANDOFF.md` trước khi báo xong.
+- Người nhận đọc `HANDOFF.md` trước, kiểm `git status`/`git log` so với mục 7, chạy lại lệnh kiểm mục 6 rồi mới sửa; ghi "đã nhận" (agent, thời điểm) vào `PROGRESS.md` nếu là Chỉ huy mới, hoặc cuối `HANDOFF.md`. Chỉ huy mới cập nhật dòng đầu `PROGRESS.md`.
+- Nếu Chỉ huy hết quota đột ngột, agent khác chỉ ghi thông tin bàn giao đến khi người dùng chỉ định Chỉ huy mới. Không đọc transcript cũ để tìm tiến độ.
+- Skill `session-handoff` có nguồn chuẩn trong agent-kit; hướng dẫn agent riêng trỏ về quy tắc này và mục 5.
 
 ## 6. Tiết kiệm token
 
@@ -77,11 +98,11 @@ Việc nhỏ hoặc sửa lỗi được đi tắt (bỏ 2–4) nhưng vẫn ph�
 Quy trình ở mục 3–6 là mặc định; agent được đề xuất đổi khi dự án cần. Mục 2 không được tùy biến.
 
 - **Tự đổi được, chỉ cần ghi lại:** đi tắt pipeline cho việc nhỏ; đổi thứ tự bước trong một việc; thêm lệnh kiểm, script, mẫu brief, bước QA; chia nhỏ việc khác cách mặc định. Ghi một dòng vào "Nhật ký quy trình" bên dưới (ngày, ai, đổi gì, vì sao).
-- **Phải hỏi người dùng trước:** đổi phân vai hoặc tỉ lệ token; bỏ hẳn một bước pipeline (thiết kế, spec, nghiệm thu); tăng số luồng song song; đổi nơi ghi tiến độ; thêm agent hoặc công cụ mới. Ghi đề xuất vào `PROGRESS.md` mục "Chờ quyết" (đổi gì, vì sao, cái giá), chờ đồng ý rồi mới sửa trang này.
-- Khi đổi: sửa đúng mục liên quan của trang này (không để hai quy tắc mâu thuẫn), rồi ghi nhật ký. Codex/agy đề xuất qua báo cáo hoặc `HANDOFF.md`; Claude là người sửa trang này.
+- **Phải hỏi người dùng trước:** đổi quy tắc phân vai, bỏ hẳn một bước pipeline (thiết kế, spec, nghiệm thu), tăng số luồng song song, đổi nơi ghi tiến độ, thêm agent hoặc công cụ mới. Ghi đề xuất vào `PROGRESS.md` mục "Chờ quyết" (đổi gì, vì sao, cái giá), chờ đồng ý rồi mới sửa trang này.
+- Chỉ huy cập nhật mục liên quan và ghi nhật ký. Người làm và Người kiểm gửi đề xuất qua báo cáo hoặc `HANDOFF.md`.
 - Quy tắc tốt, dùng được cho mọi dự án: đề xuất người dùng đưa ngược về agent-kit (`C:\Users\Admin\agent-kit`).
 
-- Nâng cấp dự án tạo từ bản kit cũ: `node C:\Users\Admin\agent-kit\scripts\diff-project.mjs <dự án>` liệt kê mục lệch; Claude chép phần cần, ghi nhật ký.
+- Nâng cấp dự án tạo từ bản kit cũ: `node C:\Users\Admin\agent-kit\scripts\diff-project.mjs <dự án>` liệt kê mục lệch. Chỉ huy chép phần cần và ghi nhật ký.
 
 ### Nhật ký quy trình
 
@@ -91,6 +112,7 @@ Quy trình ở mục 3–6 là mặc định; agent được đề xuất đổi
 
 - 2026-12-11 · người dùng: cho phép model local; tách phần riêng của Nhi trong toolbox ra hồ sơ bộ tài liệu để dùng cho Nội; chạy lại quy trình trên Nhi từ file gốc chưa sắp xếp để thử.
 - 2026-12-11 · người dùng: model local = Mac mini (mục 8).
+- 2026-12-12 · Codex: nâng lên agent-kit v1.3.0 (kit: 98e55cf); áp dụng vai trò linh hoạt và mẫu bàn giao 8 mục. Giữ biến thể Nhi Y4 ở mục 3 và quy tắc riêng ở mục 8.
 
 ## 8. Quy tắc riêng Nhi Y4
 
