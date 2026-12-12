@@ -237,13 +237,13 @@ def compare_law(rows, expected, root):
     return out
 
 
-def main():
-    ap = argparse.ArgumentParser()
+def main(argv=None, server_factory=None, description=None):
+    ap = argparse.ArgumentParser(description=description)
     ap.add_argument("--score", metavar="CSV")
     ap.add_argument("--include-placed", action="store_true")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--ids", nargs="*", help="sha256, source path, or filename")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     rules = common.profile().get("sort_rules", {})
     rows = common.read_csv(common.data_path("sort_map.csv"))
     if not rows:
@@ -256,7 +256,7 @@ def main():
         r.setdefault("model_type", "")
         r.setdefault("model_specialty", "")
         r["model_error"] = ""
-    with vlm.Server(common.load_config()["vlm"], log_path=os.devnull) as server:
+    with (server_factory or vlm.Server)(common.load_config()["vlm"], log_path=os.devnull) as server:
         classify(rows, rules, server, args.limit, args.ids, args.include_placed)
     common.write_csv(common.data_path("model_map.csv"), rows, FIELDS + ["model_type", "model_specialty"])
     print(f"Đã xử lý; cần xem: {sum(r.get('needs_review') != 'no' for r in rows)}")
