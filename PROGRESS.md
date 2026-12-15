@@ -2,7 +2,7 @@
 
 Chỉ huy hiện tại: chưa xác nhận · quota còn: chưa có số liệu để so sánh
 
-Cập nhật: 2026-12-12. Chỉ Chỉ huy sửa file này theo `PROJECT.md` mục 3 và 5. Người làm trên nhánh riêng ghi `HANDOFF.md` trong worktree. Chuyển từ `HANDOFF.md` cũ ngày 2026-12-11 (bản cũ xem git `880f3cc`).
+Cập nhật: 2026-12-15. Chỉ Chỉ huy sửa file này theo `PROJECT.md` mục 3 và 5. Người làm trên nhánh riêng ghi `HANDOFF.md` trong worktree. Chuyển từ `HANDOFF.md` cũ ngày 2026-12-11 (bản cũ xem git `880f3cc`).
 
 ## Việc đang dở
 
@@ -25,6 +25,11 @@ Cập nhật: 2026-12-12. Chỉ Chỉ huy sửa file này theo `PROJECT.md` mụ
 - **hoctap (sản phẩm học tập)** · worktree `C:\Users\Admin\orca\nhi-y4-hoctap` (`claude/hoc-tap-giai-doan-2`), có commit chưa merge, và `build_tong.py`, `viettat.py` chưa commit. Nội dung ở `toolbox/hoctap/content/`, PDF ở `out/` (không vào git). Dựng: `python build_cheatsheet.py content/<TÊN>.md --style warm --out out --pdf` (bắt buộc `--out out`).
   - Đã có PDF chưa chép lên OneDrive/Drive/artifact: `out/TIEM-CHUNG-warm.pdf` (6 trang, cần soát cột tháng Imojev/MMR, viết tắt, chưa chạy `check_sources`), `out/DD-tong-warm.pdf` (29 trang, có mục lục và bảng viết tắt).
   - Đã đặt trước đó: Cheatsheet Dinh dưỡng 10 bài, hai tờ tiếp cận (đau bụng cấp, nôn ói), HCTH, VCTC ở OneDrive `NHI_Y4_SAP_XEP/Cheatsheet/`.
+- **Phiên 2026-12-14/15 (Claude) · Hô hấp và phun khí dung** · xong, chờ người dùng xem:
+  - Hướng dẫn phun khí dung (đối chiếu 2 file ghi chép với slide BS Tín S049, N029, Đồng thuận 2019; 17 hình, 20 câu hỏi đáp, bảng viết tắt): `on-tap/phun-khi-dung/huong-dan-phun-khi-dung.{html,pdf}` (PDF 15 trang, hỏi đáp mở sẵn); artifact `https://claude.ai/artifact/S2HBHoQ7fSz4pCqv7e9S7G`. Template nguồn nằm ở scratchpad (có thể mất); sửa thì sửa thẳng HTML.
+  - Cheatsheet khám hô hấp `KHAM-HH` (worktree hoctap, `out/KHAM-HH-warm.pdf`), artifact `https://claude.ai/artifact/Eyfu288ubzNowgoFcf34WP`. **Chưa có bảng viết tắt** theo quy tắc mới; đã hỏi người dùng có bổ sung không, chưa trả lời.
+  - Drive thư mục "Nhi Y4 - Hô hấp" (`https://drive.google.com/drive/folders/1jsXO1dDJ4NMjHZ5VOK41iHwzWPh3yVlH`): G1-B05…B09 bản B14 + bản thường (in từ `lesson.html` bằng Edge), cheatsheet khám hô hấp, hướng dẫn phun khí dung. Hỏi người dùng có xóa bản thường không. Bản B14 dựng lại bằng `b8_render_b14.py` (ra `D:\Downloads-OneDrive\OneDrive_3_11-10-2026\NHI_Y4_SAP_XEP\Bài học - mẫu B14\Hô hấp\`), bản chép ở `on-tap/ho-hap/`. Các bài G1-B05…B09 dựng từ 2026-11-18, **chưa chạy lại `check_lesson.py`**, chưa soát từng trang.
+  - Quy tắc mới (người dùng 2026-12-15): mọi sản phẩm học tập có bảng viết tắt ở đầu; đã ghi `PROJECT.md` mục 8 + nhật ký.
 - **Ôn tập** · `on-tap/` (không vào git): 2 bộ × 200 câu tự luận tiêu hóa/dinh dưỡng/tiêm chủng/tâm vận, đáp án chưa dò từng câu với sách (tâm vận lấy từ OCR thô); poster tư vấn nuôi dưỡng.
 - **kb-y4** (`C:\Users\Admin\orca\kb-y4`, không có remote): chờ người dùng duyệt 16 cạnh lấy trang theo `<<pN>>` (`kb-y4\review\edges-moi-2026-11-24.md`). HCTH.md dòng 102/125/132 chưa tách được trang; vế "giảm liều khi creatinin tăng >30%" đang ở mục kháng corticoid trong khi nguồn đặt ở mục tái phát thường xuyên. Excalidraw chưa kiểm giao diện tương tác.
 - **Thử model qua OpenRouter** · chưa bắt đầu, chờ người dùng có `OPENROUTER_API_KEY` và nhắn "chạy bài thử API" (mới được gửi nội dung giáo trình ra ngoài). Model: Qwen 3.6 27B, Qwen 3.6 35B-A3B, Gemma 4 31B, gpt-oss-120b, DeepSeek V4.1 Flash. Đề xuất chờ gật: viết `toolbox/kho/bakeoff/or_run.py` (key từ biến môi trường), chấm bằng `score.py` (đáp án 56 chú thích; mốc Sonnet 46, Hydrogen 41, Haiku ~30). OCR: `toolbox/kho/bench_neon/G1-B04/`. Ngưỡng mua máy: ≥35/56.

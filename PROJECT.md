@@ -112,6 +112,7 @@ Quy trình ở mục 3–6 là mặc định; agent được đề xuất đổi
 
 - 2026-12-11 · người dùng: cho phép model local; tách phần riêng của Nhi trong toolbox ra hồ sơ bộ tài liệu để dùng cho Nội; chạy lại quy trình trên Nhi từ file gốc chưa sắp xếp để thử.
 - 2026-12-11 · người dùng: model local = Mac mini (mục 8).
+- 2026-12-15 · người dùng: mọi sản phẩm học tập phải có bảng viết tắt ở đầu (mục 8).
 - 2026-12-12 · Codex: nâng lên agent-kit v1.3.0 (kit: 98e55cf); áp dụng vai trò linh hoạt và mẫu bàn giao 8 mục. Giữ biến thể Nhi Y4 ở mục 3 và quy tắc riêng ở mục 8.
 
 ## 8. Quy tắc riêng Nhi Y4
@@ -120,6 +121,7 @@ Quy trình ở mục 3–6 là mặc định; agent được đề xuất đổi
 - **Nội dung:** không thêm kiến thức ngoài nguồn, mâu thuẫn nguồn và trích dẫn theo `toolbox/PLAYBOOK.md` mục 2. Mọi ý có mã nguồn cuối ý (`[G1:p203]`, `[S85:p3]`), không có thì `[?]`, không bịa mã hay trang. Máy khớp từ khóa (`match_sources.py`) chỉ là gợi ý; gắn nguồn bằng model đọc hiểu theo mục, rồi model mạnh hơn (Opus) kiểm lại.
 - **KB (`kb-y4`):** quan hệ không có trong nguồn thì không tạo, ghi `gaps.csv`; mọi danh sách cạnh gửi duyệt phải kèm link bấm được (`kb_review.py`); trang lấy theo dấu `<<pN>>` ghi trong `ghi_chu` và duyệt riêng.
 - **Cheatsheet (người dùng chốt 2026-12-02):** bắt buộc đúng mẫu `toolbox/hoctap` (`CONTRACT.md`, hộp `{hop: ...}`, `{rong}`, kiểu `warm`, PDF), mỗi phần một hộp có tiêu đề riêng, mặc định không ghi mã nguồn; không tự thiết kế trang web mới; mở PDF xem trước khi báo. Chi tiết: `toolbox/PLAYBOOK.md` mục 7.6.
+- **Bảng viết tắt (người dùng chốt 2026-12-15):** mọi sản phẩm học tập (bài học, cheatsheet, hướng dẫn kỹ thuật, ngân hàng câu hỏi, đề) có bảng viết tắt ở đầu, liệt kê mọi chữ viết tắt dùng trong bài (kể cả đơn vị, ký hiệu như ‰, µg). Cheatsheet: hộp `## Viết tắt` + `{hop: khai-niem}` + `{rong}` ngay sau dòng chú thích màu.
 - **Kiểm trước khi báo xong sản phẩm học tập:** test `toolbox/hoctap`, `check_roundtrip.py` (nếu có bản gốc), `check_fonts.py <pdf> --allow ...`, `check_sources.py`, lưu đồ thì `check_diagram.py`. Bài học: chạy checklist `toolbox/docs/checklist.md`, `check_lesson.py` trả về rỗng.
 - **Git:** nội dung giáo trình (`toolbox/hoctap/content/`, `out/`, `toolbox/kho/`) không vào git vì repo công khai. Không ghi chi tiết bệnh án hay dữ liệu cá nhân của người dùng vào repo. ID tệp Drive trong `toolbox/data/drive_links.csv` sẽ lộ khi commit: hỏi trước.
 - **Công cụ:** không dùng skill `pdf-extract` và subagent `pdf-vision-reader` (dùng công cụ trong `toolbox`). Codex bị sandbox chặn chạy exe (Typst, `mmdc`, Edge, markmap): Claude tự chạy bước dựng; test do Codex viết luôn chạy lại thật. Không dùng harness (worker không thấy `toolbox/kho/` bị gitignore). Model local được dùng từ 2026-12-11; "local" nghĩa là gate Mac mini (người dùng chốt 2026-12-11), model trên máy Windows chỉ khi người dùng nói "local win" (gate có người dùng công khai nên xem `/gate/state` trước, `personal:false` thì 1 việc mỗi lúc). Gửi tài liệu ra dịch vụ ngoài vẫn phải hỏi.
