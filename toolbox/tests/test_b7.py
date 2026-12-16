@@ -143,6 +143,12 @@ class TestAssemble(unittest.TestCase):
         md = b7_render.assemble({"lesson": "G1-B08", "book": "G1", "title": "T", "society": ""})
         self.assertIn("| S1 | a.pdf | [Mở](https://d/x) |", md)
 
+    def test_mark_abbrev_table_only_after_heading(self):
+        html = '<h2 id="h2">Viết tắt</h2>\n<table><tr></tr></table><h2>X</h2><table></table>'
+        out = b7_render.mark_abbrev(html)
+        self.assertEqual(out.count('class="abbr"'), 1)
+        self.assertIn('Viết tắt</h2>\n<table class="abbr">', out)
+
     def test_optional_abbrev_and_exercises(self):
         common.write_text(common.kho_path("lessons", "X-04T", "body.md"), "- a\n")
         common.write_json(common.kho_path("lessons", "X-04T", "extra.json"), {"summary": "tt"})

@@ -297,6 +297,11 @@ def _gap_lines(gaps: list[dict]) -> list[str]:
     return lines
 
 
+def mark_abbrev(html: str) -> str:
+    """Bảng ngay sau tiêu đề "Viết tắt" nhận class abbr (CSS: cột chữ viết tắt không xuống dòng)."""
+    return re.sub(r"(>Viết tắt</h2>\s*<table)", r'\1 class="abbr"', html, count=1)
+
+
 def _optional(lesson: str, name: str) -> str:
     path = common.kho_path("lessons", lesson, name)
     return common.read_text(path).strip() if os.path.exists(path) else ""

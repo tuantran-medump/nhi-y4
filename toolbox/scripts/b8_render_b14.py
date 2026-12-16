@@ -89,7 +89,7 @@ def print_pdf(html_path: str, pdf_path: str) -> None:
 def render(lesson: str) -> str:
     info = next(r for r in common.read_csv(common.data_path("lessons.csv")) if r["lesson"] == lesson)
     md, diagrams = swap_diagrams(b7.assemble(info), lesson)
-    body = b7.md_to_html(md, b7._load_links())
+    body = b7.mark_abbrev(b7.md_to_html(md, b7._load_links()))
     for name, src in diagrams.items():
         block = f'<div class="diagram"><pre class="mermaid">{htmlmod.escape(src, quote=False)}</pre></div>'
         body = re.sub(rf"<p>\s*{re.escape(TOKEN.format(name))}\s*</p>", lambda _m: block, body)

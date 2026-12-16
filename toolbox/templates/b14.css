@@ -23,7 +23,7 @@ hr.rule { border: 0; border-top: 1px solid var(--line); margin: 6px 0 22px; }
 
 /* Đề mục */
 h1 { font-family: "Oswald", sans-serif; font-weight: 600; font-size: 24pt; line-height: 1.2; color: var(--gold); text-transform: uppercase;
-  margin: 0 0 14px; page-break-after: avoid; }
+  margin: 0 0 14px; padding-top: 0.25em; page-break-after: avoid; }  /* chừa chỗ cho dấu chữ hoa (Ầ), không tràn sang trang trước */
 h1 ~ h1 { page-break-before: always; }
 h2 { font-family: "Oswald", sans-serif; font-weight: 600; font-size: 17pt; line-height: 1.25; color: var(--gold); text-transform: uppercase;
   margin: 26px 0 10px; page-break-after: avoid; }
@@ -60,6 +60,7 @@ tr > :last-child { border-right: 0; } tr:last-child > td { border-bottom: 0; }
 th { background: var(--cream); color: #3a2f25; font-weight: 700; text-align: center; }
 td:first-child { color: var(--red); font-weight: 600; background: var(--cream2); }
 tr { page-break-inside: avoid; }
+table.abbr td:first-child { white-space: nowrap; width: 1%; }
 
 /* Hình và sơ đồ */
 img { max-width: 100%; display: block; margin: 10px auto; border-radius: 4px; }
