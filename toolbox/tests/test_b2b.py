@@ -36,6 +36,13 @@ class TestLayout(unittest.TestCase):
         self.assertEqual(apply_layout(units, table).split("\n"),
                          ["- a", "  + b", "    * c", "1. d", "I. e"])
 
+    def test_forced_heading_with_split_head(self):
+        units = ["2.1. Tư thế thẳng:", "4.4.5. Vòm hoành: P cao hơn T.", "3. Câu."]
+        table = [{"line": 1, "heading": True}, {"line": 2, "heading": True, "split_head": ":"},
+                 {"line": 3, "heading": True}]
+        self.assertEqual(apply_layout(units, table).split("\n"),
+                         ["### 2.1. Tư thế thẳng:", "#### 4.4.5. Vòm hoành:", "P cao hơn T.", "## 3. Câu."])
+
     def test_split_list_sentence(self):
         out = apply_layout(["Vi khuẩn gồm: a, b, c."], [{"line": 1, "level": 1, "marker": "-", "split": ["gồm:", ","]}])
         self.assertEqual(out.split("\n"), ["- Vi khuẩn gồm:", "  + a", "  + b", "  + c."])

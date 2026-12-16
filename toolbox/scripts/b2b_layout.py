@@ -105,6 +105,14 @@ def apply_layout(units: list[str], table: list[dict]) -> str:
         elif not t and _is_heading(unit):
             depth = HEAD.match(unit).group(1).count(".") + 1
             out.append("#" * (depth + 1) + " " + unit)
+        elif t.get("heading") and HEAD.match(unit):
+            # Ép thành tiêu đề (đề mục kết thúc bằng ":" hoặc "."); split_head tách phần sau dấu đó thành đoạn thường
+            depth = HEAD.match(unit).group(1).count(".") + 1
+            lead = t.get("split_head")
+            cut = unit.index(lead) + len(lead) if lead and lead in unit else len(unit)
+            out.append("#" * (depth + 1) + " " + unit[:cut].rstrip())
+            if unit[cut:].strip():
+                out.append(unit[cut:].strip())
         else:
             level = t.get("level", 1)
             marker = t.get("marker", DEFAULT_MARKER.get(level, "-"))
