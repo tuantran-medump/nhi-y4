@@ -4,6 +4,8 @@
 
 {{label}}
 
+{{abbrev}}
+
 ## Tóm tắt
 
 {{summary}}
@@ -37,3 +39,5 @@
 ## Danh mục nguồn
 
 {{sources}}
+
+{{exercises}}

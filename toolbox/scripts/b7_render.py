@@ -297,6 +297,11 @@ def _gap_lines(gaps: list[dict]) -> list[str]:
     return lines
 
 
+def _optional(lesson: str, name: str) -> str:
+    path = common.kho_path("lessons", lesson, name)
+    return common.read_text(path).strip() if os.path.exists(path) else ""
+
+
 def assemble(info: dict) -> str:
     lesson = info["lesson"]
     extra = common.read_json(common.kho_path("lessons", lesson, "extra.json"), {})
@@ -313,7 +318,13 @@ def assemble(info: dict) -> str:
     }
     for key in ("summary", "approach", "experience", "exam", "conflicts"):
         values[key] = (extra.get(key) or "").strip() or EMPTY
-    values["sources"] = _sources_table(body + "\n" + "\n".join(str(v) for v in extra.values()))
+    # Tệp tùy chọn của bài (2026-12-16): viet-tat.md đặt ở đầu (bảng viết tắt, PROJECT.md mục 8),
+    # bai-tap.md đặt sau Phần B. Không có tệp thì không thêm mục nào.
+    abbrev = _optional(lesson, "viet-tat.md")
+    exercises = _optional(lesson, "bai-tap.md")
+    values["abbrev"] = f"## Viết tắt\n\n{abbrev}" if abbrev and not abbrev.startswith("#") else abbrev
+    values["exercises"] = exercises
+    values["sources"] = _sources_table(body + "\n" + exercises + "\n" + "\n".join(str(v) for v in extra.values()))
     md = common.read_text(os.path.join(common.TOOLBOX, "templates", "lesson.md"))
     for key, value in values.items():
         md = md.replace("{{" + key + "}}", value)

@@ -143,6 +143,19 @@ class TestAssemble(unittest.TestCase):
         md = b7_render.assemble({"lesson": "G1-B08", "book": "G1", "title": "T", "society": ""})
         self.assertIn("| S1 | a.pdf | [Mở](https://d/x) |", md)
 
+    def test_optional_abbrev_and_exercises(self):
+        common.write_text(common.kho_path("lessons", "X-04T", "body.md"), "- a\n")
+        common.write_json(common.kho_path("lessons", "X-04T", "extra.json"), {"summary": "tt"})
+        md = b7_render.assemble({"lesson": "X-04T", "book": "", "title": "XQ", "society": ""})
+        self.assertNotIn("Viết tắt", md)
+        self.assertNotIn("{{", md)
+        common.write_text(common.kho_path("lessons", "X-04T", "viet-tat.md"), "| Viết tắt | Nghĩa |\n|---|---|\n| P | phải |\n")
+        common.write_text(common.kho_path("lessons", "X-04T", "bai-tap.md"), "# Bài tập\n\n- ca 1 [S59:p22]\n")
+        md = b7_render.assemble({"lesson": "X-04T", "book": "", "title": "XQ", "society": ""})
+        self.assertLess(md.index("## Viết tắt"), md.index("## Tóm tắt"))
+        self.assertLess(md.index("## Danh mục nguồn"), md.index("# Bài tập"))
+        self.assertIn("| S59 |", md)  # mã của bài tập vào danh mục nguồn
+
     def test_gaps_listed_in_missing_section(self):
         common.write_csv(common.data_path("gaps.csv"),
                          [{"book": "G1", "printed_page": "120", "lesson": "G1-B08", "note": ""}],
