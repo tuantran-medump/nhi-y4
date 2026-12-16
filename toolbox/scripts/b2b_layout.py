@@ -16,7 +16,6 @@ from difflib import SequenceMatcher
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from lib import common  # noqa: E402
 
-PAGE = re.compile(r"^<<p\d+>>$")
 BLOCK_OPEN = re.compile(r"^<<block:[\w-]+>>$")
 BLOCK_END = "<<endblock>>"
 BULLET = re.compile(r"^\s*[-+*•–]\s+")
@@ -75,7 +74,7 @@ def split_units(text: str) -> list[str]:
             in_block = True
         elif not line:
             flush()
-        elif PAGE.match(line) or _is_heading(line) or _is_caps(line):
+        elif common.page_marker(line) or _is_heading(line) or _is_caps(line):
             flush()
             units.append(line)
         else:
@@ -98,10 +97,10 @@ def apply_layout(units: list[str], table: list[dict]) -> str:
     out: list[str] = []
     for i, unit in enumerate(units, 1):
         t = by_line.get(i, {})
-        if PAGE.match(unit) or BLOCK_OPEN.match(unit):
+        if common.page_marker(unit) or BLOCK_OPEN.match(unit):
             out.append(unit)
         elif t.get("join_prev"):
-            idx = max(k for k, v in enumerate(out) if not PAGE.match(v))
+            idx = max(k for k, v in enumerate(out) if not common.page_marker(v))
             out[idx] += " " + unit
         elif not t and _is_heading(unit):
             depth = HEAD.match(unit).group(1).count(".") + 1
@@ -133,7 +132,7 @@ def _content_lines(text: str) -> list[str]:
             in_block = True
         elif stripped.startswith("⭐"):  # dòng ghi chú mâu thuẫn, không thuộc câu chữ sách
             continue
-        elif not PAGE.match(stripped):
+        elif not common.page_marker(stripped):
             lines.append(line)
     return lines
 
@@ -169,7 +168,8 @@ def _body_tokens(text: str, reference: list[str]) -> list[str]:
 def verify_words(fixed: str, body: str) -> list[str]:
     """Trả về danh sách khác biệt. Rỗng nghĩa là câu chữ của sách không đổi."""
     clean = CITE.sub("", NOTE.sub("", body))
-    a = _fixed_tokens(fixed)
+    # Khi gộp ý trùng giữa các slide, fixed có thể đã mang mã nguồn bổ sung.
+    a = _fixed_tokens(CITE.sub("", fixed))
     b = _body_tokens(clean, a)
     if a == b:
         return []
@@ -180,13 +180,18 @@ def verify_words(fixed: str, body: str) -> list[str]:
 
 def _fill_blocks(lesson: str, body: str) -> str:
     """Thay dòng <<block:id>> bằng bảng hoặc hình đã gõ ở kho/lessons/<bài>/blocks/<id>.md."""
-    out = []
+    out, missing = [], []
     for line in body.split("\n"):
         out.append(line)
         if BLOCK_OPEN.match(line):
             path = common.kho_path("lessons", lesson, "blocks", line[8:-2] + ".md")
             if os.path.exists(path):
                 out += [common.read_text(path).strip(), BLOCK_END]
+            else:
+                missing.append(line[8:-2])
+    if missing:
+        # Thiếu <<endblock>> thì phần sau khối bị coi là trong khối và báo nhầm "mất chữ".
+        sys.exit(f"Thiếu blocks/<id>.md cho {', '.join(missing)}: chạy agy_run.py {lesson} blocks trước")
     return "\n".join(out)
 
 

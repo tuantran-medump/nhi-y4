@@ -19,7 +19,7 @@ from scripts import b7_render as b7  # noqa: E402
 TEMPLATES = os.path.join(common.TOOLBOX, "templates")
 FONTS = {"inter": "Inter.ttf", "inter_italic": "Inter-Italic.ttf", "coiny": "Coiny.ttf", "oswald": "Oswald.ttf",
          "lora_italic": "Lora-Italic.ttf", "greatvibes": "GreatVibes.ttf"}
-BLOCK = re.compile(r"<<block:(\w+)>>\n.*?<<endblock>>", re.S)
+BLOCK = re.compile(r"<<block:([\w-]+)>>\n.*?<<endblock>>", re.S)
 TOKEN = "@@DIAGRAM:{}@@"
 CLASSDEFS = """
   classDef start fill:#efe7fb,stroke:#9b7fd1,color:#3b2a5c

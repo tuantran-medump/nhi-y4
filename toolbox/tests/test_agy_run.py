@@ -206,12 +206,31 @@ class TestSteps(FakeAgy, unittest.TestCase):
         lock = os.path.join(self.tmp, "kho", agy_run.LOCK_NAME)
         with open(lock, "w") as f:
             f.write(str(os.getpid()))  # tiến trình đang sống
-        with patch.object(agy_run, "_pid_alive", side_effect=lambda pid: pid == os.getpid()):
+        with patch.dict(os.environ, {"NHI_AGY_SLOTS": "1"}), \
+                patch.object(agy_run, "_pid_alive", side_effect=lambda pid: pid == os.getpid()):
             self.assertEqual(agy_run.locked(lambda: 0), 4)
             with open(lock, "w") as f:
                 f.write("999999")  # tiến trình đã chết
             self.assertEqual(agy_run.locked(lambda: 7), 7)
         self.assertFalse(os.path.exists(lock))
+
+    def test_lock_two_slots_and_same_lesson(self):
+        kho = os.path.join(self.tmp, "kho")
+        with open(os.path.join(kho, agy_run.LOCK_NAME), "w") as f:
+            f.write(f"{os.getpid()} X-04T")
+        alive = patch.object(agy_run, "_pid_alive", side_effect=lambda pid: pid == os.getpid())
+        with patch.dict(os.environ, {"NHI_AGY_SLOTS": "2"}), alive:
+            self.assertEqual(agy_run.locked(lambda: 0, "X-04T"), 4)  # cùng bài
+            seen = []
+            self.assertEqual(agy_run.locked(lambda: seen.append(
+                open(os.path.join(kho, "agy_run.2.lock")).read()) or 5, "X-04H"), 5)
+            self.assertEqual(seen, [f"{os.getpid()} X-04H"])
+            self.assertFalse(os.path.exists(os.path.join(kho, "agy_run.2.lock")))
+            with open(os.path.join(kho, "agy_run.2.lock"), "w") as f:
+                f.write(f"{os.getpid()} X-04H")
+            self.assertEqual(agy_run.locked(lambda: 0, "G1-B01"), 4)  # đủ 2 chỗ
+        with patch.dict(os.environ, {"NHI_AGY_SLOTS": "9"}):
+            self.assertEqual(agy_run._slots(), 3)  # trần 3
 
     def test_missing_input_file_stops_before_calling_agy(self):
         self.outputs("[]")

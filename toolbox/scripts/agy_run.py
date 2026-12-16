@@ -46,7 +46,9 @@ class QuotaError(AgyError):
 QUOTA = re.compile(r"\b(402|403|429)\b|quota|RESOURCE_EXHAUSTED|rate.?limit|payment required|forbidden|"
                    r"hạn mức", re.I)
 EXIT_QUOTA = 3
-LOCK_NAME = "agy_run.lock"  # chỉ một agy_run chạy tại một thời điểm (người dùng dặn 2026-11-18)
+LOCK_NAME = "agy_run.lock"  # chỗ 1; chỗ 2, 3 là agy_run.2.lock, agy_run.3.lock
+# Người dùng 2026-12-16: tối đa 2 phiên agy đang chạy việc cùng lúc, trần 3 (NHI_AGY_SLOTS). Hai lệnh cùng bài không chạy song song.
+MAX_SLOTS_CAP = 3
 
 
 class DeniedToolError(AgyError):
@@ -396,13 +398,15 @@ BLOCK_ID = re.compile(r"^<<block:([\w-]+)>>$", re.M)
 
 def crop_block(lesson: str, page: int, box: list[float], name: str) -> None:
     from scripts import crop_fig
-    book = next(r for r in common.read_csv(common.data_path("lessons.csv")) if r["lesson"] == lesson)["book"]
-    row = next(r for r in common.read_csv(common.data_path("manifest.csv")) if r["code"] == book)
-    crop_fig.crop(os.path.join(common.load_config()["source_root"], "Tài liệu", row["path"]), lesson, page, tuple(box), name)
+    code, _ = _block_page(name)
+    crop_fig.crop(crop_fig.source_pdf(lesson, code), lesson, page, tuple(box), name)
 
 
-def _block_page(_id: str) -> int:
-    return int(re.match(r"p(\d+)", _id).group(1))
+def _block_page(_id: str) -> tuple[str | None, int]:
+    m = re.match(r"^(?:([A-Z]\d+)-)?p(\d+)", _id)
+    if not m:
+        raise ValueError(f"ID khối thiếu trang: {_id}")
+    return m[1], int(m[2])
 
 
 def _blocks_parts(lesson: str) -> list[Part]:
@@ -412,7 +416,7 @@ def _blocks_parts(lesson: str) -> list[Part]:
             "Không chạy crop_fig.py: khối cần cắt hình thì ghi vùng cắt vào crop (tỉ lệ 0-1 của trang), md có dòng "
             "![Hình](fig/<ID>.png); script sẽ cắt. Bảng thì crop là null. Chỉ làm các id: ")
     return [Part(i, len(lots), HYDROGEN,
-                 [_lesson_path(lesson, "fixed.txt"), *sorted({_lesson_path(lesson, "review", f"p{_block_page(b):04d}.png") for b in lot})],
+                 [_lesson_path(lesson, "fixed.txt"), *sorted({_lesson_path(lesson, "review", common.page_id(*_block_page(b)) + ".png") for b in lot})],
                  ids=lot, note=note + ", ".join(lot)) for i, lot in enumerate(lots, 1)]
 
 
@@ -434,7 +438,7 @@ def _block_value(lesson: str, _id: str, v: object) -> list[str]:
 def _blocks_write(lesson: str, part: Part, d: dict) -> None:
     for k in part.ids:
         if d[k].get("crop"):
-            crop_block(lesson, _block_page(k), d[k]["crop"], k)
+            crop_block(lesson, _block_page(k)[1], d[k]["crop"], k)
         common.write_text(_lesson_path(lesson, "blocks", f"{k}.md"), d[k]["md"].rstrip() + "\n")
 
 
@@ -528,19 +532,39 @@ def run(lesson: str, step_name: str, part: int | None = None, model: str | None 
     return 0
 
 
-def locked(fn: Callable[[], int]) -> int:
-    """Chỉ cho một agy_run chạy tại một thời điểm. Khóa của tiến trình đã chết thì bỏ qua."""
-    path = common.kho_path(LOCK_NAME)
-    old = common.read_text(path).strip() if os.path.exists(path) else ""
-    if old.isdigit() and _pid_alive(int(old)):
-        print(f"Đang có agy_run khác chạy (pid {old}), không chạy song song")
+def _slots() -> int:
+    try:
+        n = int(os.environ.get("NHI_AGY_SLOTS", "2"))
+    except ValueError:
+        n = 2
+    return max(1, min(n, MAX_SLOTS_CAP))
+
+
+def _lock_paths() -> list[str]:
+    return [common.kho_path(LOCK_NAME if i == 0 else f"agy_run.{i + 1}.lock") for i in range(_slots())]
+
+
+def locked(fn: Callable[[], int], lesson: str | None = None) -> int:
+    """Tối đa _slots() agy_run chạy cùng lúc, không hai lệnh cùng một bài. Khóa của tiến trình đã chết thì bỏ qua."""
+    free = None
+    for path in _lock_paths():
+        old = common.read_text(path).split() if os.path.exists(path) else []
+        if old and old[0].isdigit() and _pid_alive(int(old[0])):
+            if lesson and len(old) > 1 and old[1] == lesson:
+                print(f"Bài {lesson} đang có agy_run khác chạy (pid {old[0]}), không chạy song song cùng bài")
+                return 4
+            continue
+        if free is None:
+            free = path
+    if free is None:
+        print(f"Đang có đủ {_slots()} agy_run khác chạy, không mở thêm")
         return 4
-    common.write_text(path, str(os.getpid()))
+    common.write_text(free, f"{os.getpid()} {lesson or ''}".strip())
     try:
         return fn()
     finally:
-        if os.path.exists(path):
-            os.remove(path)
+        if os.path.exists(free):
+            os.remove(free)
 
 
 def _pid_alive(pid: int) -> bool:
@@ -564,7 +588,7 @@ def main() -> None:
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
-    sys.exit(locked(lambda: run(a.lesson, a.step, a.part, a.model, a.force)))
+    sys.exit(locked(lambda: run(a.lesson, a.step, a.part, a.model, a.force), a.lesson))
 
 
 if __name__ == "__main__":

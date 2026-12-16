@@ -28,7 +28,6 @@ def _numbers(text: str) -> set[str]:
 
 
 def check(lesson: str) -> list[dict]:
-    info = next(r for r in common.read_csv(common.data_path("lessons.csv")) if r["lesson"] == lesson)
     body = common.read_text(common.kho_path("lessons", lesson, "body.md"))
     extra = common.read_json(common.kho_path("lessons", lesson, "extra.json"), {})
     issues: list[dict] = []
@@ -62,8 +61,10 @@ def check(lesson: str) -> list[dict]:
             add("uncited_fact", n, line.strip())
         if "[?" in line:
             add("unresolved", n, line.strip())
-    if info.get("book"):
-        fixed = common.read_text(common.kho_path("lessons", lesson, "fixed.txt"))
+    fixed_path = common.kho_path("lessons", lesson, "fixed.txt")
+    info = next(r for r in common.read_csv(common.data_path("lessons.csv")) if r["lesson"] == lesson)
+    if info.get("book") or os.path.isfile(fixed_path):
+        fixed = common.read_text(fixed_path)
         for d in verify_words(fixed, body):
             add("body_changed", 0, d)
         for name, source in BLOCK.findall(fixed):

@@ -2,6 +2,7 @@
 import csv
 import json
 import os
+import re
 import unicodedata
 
 TOOLBOX = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -82,6 +83,31 @@ def write_text(path: str, text: str) -> None:
 def read_text(path: str) -> str:
     with open(path, encoding="utf-8") as f:
         return f.read()
+
+
+def page_marker(line: str) -> tuple[str | None, int] | None:
+    m = re.fullmatch(r"<<(?:([A-Z]\d+):)?p(\d+)>>", line.strip())
+    return (m[1], int(m[2])) if m else None
+
+
+def page_id(code: str | None, page: int) -> str:
+    return (f"{code}-" if code else "") + f"p{page:04d}"
+
+
+def lesson_pages(lesson: str):
+    for row in read_csv(data_path("lesson_pages.csv")):
+        if row["lesson"] != lesson:
+            continue
+        code = row["code"]
+        if not re.fullmatch(r"[A-Z]\d+", code):
+            raise ValueError(f"Mã nguồn không hợp lệ: {code}")
+        for part in row["pages"].split(";"):
+            first, sep, last = part.strip().partition("-")
+            start, end = int(first), int(last if sep else first)
+            if not 1 <= start <= end:
+                raise ValueError(f"Khoảng trang không hợp lệ: {part}")
+            for page in range(start, end + 1):
+                yield code, page
 
 
 def page_file(code: str, page: int, suffix: str = "txt") -> str:

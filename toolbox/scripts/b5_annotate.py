@@ -15,7 +15,6 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from lib import common  # noqa: E402
 
-PAGE = re.compile(r"^<<p(\d+)>>$")
 FACT = re.compile(r"\d|chỉ định|tiêu chuẩn|chống chỉ định|liều", re.I)
 NOTE_OK = re.compile(r"^\([^()]*\[[SCNRE]\d+:p[^\]]*\][^()]*\)$")
 STAR = "⭐"
@@ -33,18 +32,19 @@ def _insert(line: str, text: str) -> str:
 
 
 def cite_book(body: str, book: str) -> str:
-    out, page, in_block = [], None, False
+    out, code, page, in_block = [], book, None, False
     for line in body.split("\n"):
         s = line.strip()
-        m = PAGE.match(s)
+        m = common.page_marker(s)
         if m:
-            page = m.group(1)
+            source, page = m
+            code = book or source
         elif s.startswith("<<block:"):
             in_block = True
         elif s == "<<endblock>>":
             in_block = False
-        elif s and not in_block and page and not s.startswith("#") and FACT.search(s):
-            line = _insert(line, f"[{book}:p{page}]")
+        elif s and not in_block and code and page and not s.startswith("#") and (not book or FACT.search(s)):
+            line = _insert(line, f"[{code}:p{page}]")
         out.append(line)
     return "\n".join(out)
 
@@ -89,7 +89,7 @@ def _cited(lesson: str) -> str:
     if not os.path.exists(base):
         shutil.copy(body, base)
     book = next(r for r in common.read_csv(common.data_path("lessons.csv")) if r["lesson"] == lesson)["book"]
-    return cite_book(common.read_text(base), book) if book else common.read_text(base)
+    return cite_book(common.read_text(base), book)
 
 
 def main() -> None:

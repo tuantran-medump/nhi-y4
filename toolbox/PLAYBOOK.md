@@ -135,6 +135,8 @@ Chép sách in bằng model tại máy (từ 2026-11-16): trước B1 của mỗ
 
 ### Giai đoạn B: Soạn từng bài
 
+Bài ngoài sách để trống `book`. B1 ghép theo thứ tự `lesson,code,pages` trong `data/lesson_pages.csv` (ví dụ `1;3;5-7`), ghi `<<S071:p3>>`. Đặt `NHI_PHI_LIST` trỏ tới tệp tên riêng UTF-8 ngoài repo (mỗi dòng một tên) trước B1 và giữ đến hết B2 để che tên và ngày. Không đặt biến thì chữ giữ nguyên. B2 luôn xóa ảnh nhúng trên bản sao trang ngoài sách. Kiểm tra ảnh và chữ trước khi giao soát. Sau soát, gộp ý trong `fixed.txt` trước layout, giữ dấu nguồn theo ý. ID khối dạng `S071-p0003a`, đối số trang của `crop_fig.py` là `S071:p3`. Hình cắt từ PDF gốc cần kiểm tra riêng trước khi dùng.
+
 | Bước | Việc | Người làm |
 |---|---|---|
 | B1 | Cắt chữ của bài từ kho, dựng khung theo đề mục sách | Script |
