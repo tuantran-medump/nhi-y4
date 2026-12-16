@@ -150,7 +150,7 @@ class OutsideBook(unittest.TestCase):
                           for r in common.read_csv(data / "lesson_pages.csv")
                           if r["lesson"] in ("X-04T", "X-04H")],
                          [("X-04T", "S071", "2-22"), ("X-04T", "S075", "1-8"),
-                          ("X-04H", "S068", "2-46"), ("X-04H", "S070", "4-25")])
+                          ("X-04H", "S070", "4-25"), ("X-04H", "S068", "2-46")])
         for name in ("lessons", "topic_keywords"):
             rows = {r["lesson"]: r for r in common.read_csv(data / (name + ".csv"))}
             for suffix in ("T", "H"):
