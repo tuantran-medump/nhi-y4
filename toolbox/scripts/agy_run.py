@@ -396,13 +396,15 @@ BLOCK_ID = re.compile(r"^<<block:([\w-]+)>>$", re.M)
 
 def crop_block(lesson: str, page: int, box: list[float], name: str) -> None:
     from scripts import crop_fig
-    book = next(r for r in common.read_csv(common.data_path("lessons.csv")) if r["lesson"] == lesson)["book"]
-    row = next(r for r in common.read_csv(common.data_path("manifest.csv")) if r["code"] == book)
-    crop_fig.crop(os.path.join(common.load_config()["source_root"], "Tài liệu", row["path"]), lesson, page, tuple(box), name)
+    code, _ = _block_page(name)
+    crop_fig.crop(crop_fig.source_pdf(lesson, code), lesson, page, tuple(box), name)
 
 
-def _block_page(_id: str) -> int:
-    return int(re.match(r"p(\d+)", _id).group(1))
+def _block_page(_id: str) -> tuple[str | None, int]:
+    m = re.match(r"^(?:([A-Z]\d+)-)?p(\d+)", _id)
+    if not m:
+        raise ValueError(f"ID khối thiếu trang: {_id}")
+    return m[1], int(m[2])
 
 
 def _blocks_parts(lesson: str) -> list[Part]:
@@ -412,7 +414,7 @@ def _blocks_parts(lesson: str) -> list[Part]:
             "Không chạy crop_fig.py: khối cần cắt hình thì ghi vùng cắt vào crop (tỉ lệ 0-1 của trang), md có dòng "
             "![Hình](fig/<ID>.png); script sẽ cắt. Bảng thì crop là null. Chỉ làm các id: ")
     return [Part(i, len(lots), HYDROGEN,
-                 [_lesson_path(lesson, "fixed.txt"), *sorted({_lesson_path(lesson, "review", f"p{_block_page(b):04d}.png") for b in lot})],
+                 [_lesson_path(lesson, "fixed.txt"), *sorted({_lesson_path(lesson, "review", common.page_id(*_block_page(b)) + ".png") for b in lot})],
                  ids=lot, note=note + ", ".join(lot)) for i, lot in enumerate(lots, 1)]
 
 
@@ -434,7 +436,7 @@ def _block_value(lesson: str, _id: str, v: object) -> list[str]:
 def _blocks_write(lesson: str, part: Part, d: dict) -> None:
     for k in part.ids:
         if d[k].get("crop"):
-            crop_block(lesson, _block_page(k), d[k]["crop"], k)
+            crop_block(lesson, _block_page(k)[1], d[k]["crop"], k)
         common.write_text(_lesson_path(lesson, "blocks", f"{k}.md"), d[k]["md"].rstrip() + "\n")
 
 

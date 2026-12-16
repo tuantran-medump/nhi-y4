@@ -52,8 +52,9 @@ def build(lesson: str) -> str:
     names = {r["code"]: common.nfc(os.path.basename(r["path"])) for r in common.read_csv(common.data_path("manifest.csv"))}
     seen: dict[str, dict] = {}
     inks: list[str] = []
+    body_codes = {code for code, _ in common.lesson_pages(lesson)}
     for row in common.read_csv(common.data_path("lesson_sources.csv")):
-        if row["lesson"] != lesson:
+        if row["lesson"] != lesson or row["code"] in body_codes:
             continue
         code = row["code"]
         whole = bool(pat.search(names.get(code, "")))

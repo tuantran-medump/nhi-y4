@@ -51,8 +51,9 @@ def novel_sentences(book_text: str, source_pages: dict[int, str]) -> list[dict]:
 def main() -> None:
     lesson = sys.argv[1]
     book_text = common.read_text(common.kho_path("lessons", lesson, "fixed.txt"))
+    body_codes = {code for code, _ in common.lesson_pages(lesson)}
     for row in common.read_csv(common.data_path("lesson_sources.csv")):
-        if row["lesson"] != lesson:
+        if row["lesson"] != lesson or row["code"] in body_codes:
             continue
         out = common.kho_path("lessons", lesson, f"novel_{row['code']}.jsonl")
         if os.path.exists(out):

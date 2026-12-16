@@ -24,9 +24,26 @@ def crop(pdf: str, lesson: str, page: int, box: tuple[float, float, float, float
     return out
 
 
+def source_pdf(lesson: str, code: str | None) -> str:
+    if not code:
+        code = next(r for r in common.read_csv(common.data_path("lessons.csv")) if r["lesson"] == lesson)["book"]
+    if not code:
+        raise ValueError("Cần chỉ rõ mã nguồn, ví dụ S071:p3")
+    row = next(r for r in common.read_csv(common.data_path("manifest.csv")) if r["code"] == code)
+    return os.path.join(common.load_config()["source_root"], "Tài liệu", row["path"])
+
+
+def page_arg(value: str):
+    if value.isdecimal():
+        value = "p" + value
+    marker = common.page_marker(value if value.startswith("<<") else f"<<{value}>>")
+    if not marker or marker[1] < 1:
+        raise ValueError(f"Trang không hợp lệ: {value}")
+    return marker
+
+
 if __name__ == "__main__":
-    lesson, page = sys.argv[1], int(sys.argv[2])
+    lesson = sys.argv[1]
+    code, page = page_arg(sys.argv[2])
     box = tuple(float(x) for x in sys.argv[3:7])
-    book = next(r for r in common.read_csv(common.data_path("lessons.csv")) if r["lesson"] == lesson)["book"]
-    row = next(r for r in common.read_csv(common.data_path("manifest.csv")) if r["code"] == book)
-    print(crop(os.path.join(common.load_config()["source_root"], "Tài liệu", row["path"]), lesson, page, box, sys.argv[7]))
+    print(crop(source_pdf(lesson, code), lesson, page, box, sys.argv[7]))

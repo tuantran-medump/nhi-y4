@@ -8,7 +8,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from lib import common  # noqa: E402
+from lib import common, phi  # noqa: E402
 
 
 def lesson_info(lesson: str) -> dict:
@@ -37,17 +37,42 @@ def strip_furniture(text: str) -> str:
     return "\n".join(lines)
 
 
+def _slides(lesson: str) -> list[str]:
+    pattern = phi.load_pattern()
+    parts, total = [], 0
+    for code, page in common.lesson_pages(lesson):
+        text = common.read_text(common.page_file(code, page)).lstrip("\ufeff")
+        lines = [line.rstrip() for line in text.splitlines()]
+        text = "\n".join(lines).strip("\n")
+        text = re.sub(r"^[ \t]*\d+(?:\n|$)", "", text).strip("\n")
+        text, count = phi.mask(re.sub(r"\n{3,}", "\n\n", text), pattern)
+        total += count
+        parts.append(f"<<{code}:p{page}>>\n{text}".rstrip())
+    if not parts:
+        raise ValueError(f"Thiếu trang thân bài cho {lesson} trong lesson_pages.csv")
+    print(f"Đã che {total} chỗ")
+    return parts
+
+
 def slice_lesson(lesson: str) -> str:
     book = lesson_info(lesson)["book"]
+    if not book:
+        parts = _slides(lesson)
+    else:
+        parts = _book_pages(lesson, book)
+    text = "\n".join(parts) + "\n"
+    common.write_text(common.kho_path("lessons", lesson, "raw.txt"), text)
+    return text
+
+
+def _book_pages(lesson: str, book: str) -> list[str]:
     rows = [r for r in common.read_csv(common.data_path(f"pagemap_{book}.csv"))
             if r["lesson"] == lesson and r["confidence"] != "duplicate"]
     parts = []
     for r in sorted(rows, key=lambda x: int(x["pdf_page"])):
         marker = f"<<p{r['pdf_page']}>>"  # trích dẫn dùng số trang của file PDF
         parts.append(marker + "\n" + strip_furniture(common.read_text(common.page_file(book, int(r["pdf_page"])))).strip())
-    text = "\n".join(parts) + "\n"
-    common.write_text(common.kho_path("lessons", lesson, "raw.txt"), text)
-    return text
+    return parts
 
 
 if __name__ == "__main__":
