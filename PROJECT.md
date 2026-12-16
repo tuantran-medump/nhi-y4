@@ -34,11 +34,11 @@ Mỗi việc có ba vai. Việc nhỏ có thể gộp vai. Việc rủi ro cao (
 
 | Từ → tới | Claude | Codex | Antigravity |
 |---|---|---|---|
-| Claude | — | `codex exec` (tối đa 2 luồng; mỗi luồng worktree/nhánh riêng) | Soạn brief và lệnh để người dùng chạy. |
-| Codex | Orca `agent launch --agent claude` hoặc `claude -p` (sau khi T0 thử đạt) | — | Soạn brief và lệnh để người dùng chạy. |
+| Claude | — | `codex exec` (tối đa 2 luồng; mỗi luồng worktree/nhánh riêng) | `agy -p` / `agy_run.py` (tối đa 2 phiên agy cùng lúc trên cả máy, trần 3). |
+| Codex | Orca `agent launch --agent claude` hoặc `claude -p` (sau khi T0 thử đạt) | — | `agy -p` (tối đa 2 phiên agy cùng lúc trên cả máy, trần 3). |
 | Antigravity | `claude -p` | `codex exec` | — |
 
-Mọi kênh chưa xác nhận thì dừng và báo người dùng. Không đoán cờ hay dùng cờ bỏ qua quyền. Người dùng có thể mở phiên agent khác bằng lệnh dán sẵn. **Chỉ người dùng tự chạy `agy`**. Agent soạn brief và lệnh, chờ người dùng báo xong rồi kiểm. Trong Antigravity, chính agy được gọi model Google làm subagent.
+Mọi kênh chưa xác nhận thì dừng và báo người dùng. Không đoán cờ hay dùng cờ bỏ qua quyền. Người dùng có thể mở phiên agent khác bằng lệnh dán sẵn. **Agent được tự gọi `agy` từ 2026-12-16** (tối đa 2 phiên agy cùng lúc trên cả máy, trần 3, tính cả phiên người dùng mở; gặp 402/403/429/quota/mã 3 thì dừng mọi lệnh agy và báo). Người dùng vẫn có thể tự chạy lệnh agent soạn. Trong Antigravity, chính agy được gọi model Google làm subagent.
 
 **Biến thể Nhi Y4**
 
@@ -114,11 +114,12 @@ Quy trình ở mục 3–6 là mặc định; agent được đề xuất đổi
 - 2026-12-11 · người dùng: model local = Mac mini (mục 8).
 - 2026-12-15 · người dùng: mọi sản phẩm học tập phải có bảng viết tắt ở đầu (mục 8).
 - 2026-12-12 · Codex: nâng lên agent-kit v1.3.0 (kit: 98e55cf); áp dụng vai trò linh hoạt và mẫu bàn giao 8 mục. Giữ biến thể Nhi Y4 ở mục 3 và quy tắc riêng ở mục 8.
+- 2026-12-16 · người dùng: agent được tự gọi `agy`/`agy_run.py` (Google cập nhật điều khoản), tối đa 2 phiên agy cùng lúc, trần 3 (mục 3, 8; nguồn chuẩn `~/.claude/CLAUDE.md`).
 - 2026-12-16 · người dùng: ngưỡng bàn giao phiên đổi từ 40 lượt / ~150k thành 60 lượt / ~200k token (mục 6), khớp quy tắc chung.
 
 ## 8. Quy tắc riêng Nhi Y4
 
-- **agy:** agent không chạy `agy` hay `toolbox/scripts/agy_run.py`; Claude soạn lệnh, người dùng tự chạy từng lệnh, báo xong rồi Claude áp và kiểm (mã thoát 3 thì dừng, không làm thay). agy chỉ sửa tệp (`--mode accept-edits`), không chạy được lệnh shell.
+- **agy:** từ 2026-12-16 agent được tự chạy `agy` và `toolbox/scripts/agy_run.py` (tối đa 2 phiên agy cùng lúc trên cả máy, trần 3; `agy_run.py` có khóa nên mỗi lúc một lệnh), rồi áp và kiểm; mã thoát 3 thì dừng mọi lệnh agy, báo, không làm thay. Đầu vào gửi agy vẫn che dữ liệu bệnh nhân. agy chỉ sửa tệp (`--mode accept-edits`), không chạy được lệnh shell.
 - **Nội dung:** không thêm kiến thức ngoài nguồn, mâu thuẫn nguồn và trích dẫn theo `toolbox/PLAYBOOK.md` mục 2. Mọi ý có mã nguồn cuối ý (`[G1:p203]`, `[S85:p3]`), không có thì `[?]`, không bịa mã hay trang. Máy khớp từ khóa (`match_sources.py`) chỉ là gợi ý; gắn nguồn bằng model đọc hiểu theo mục, rồi model mạnh hơn (Opus) kiểm lại.
 - **KB (`kb-y4`):** quan hệ không có trong nguồn thì không tạo, ghi `gaps.csv`; mọi danh sách cạnh gửi duyệt phải kèm link bấm được (`kb_review.py`); trang lấy theo dấu `<<pN>>` ghi trong `ghi_chu` và duyệt riêng.
 - **Cheatsheet (người dùng chốt 2026-12-02):** bắt buộc đúng mẫu `toolbox/hoctap` (`CONTRACT.md`, hộp `{hop: ...}`, `{rong}`, kiểu `warm`, PDF), mỗi phần một hộp có tiêu đề riêng, mặc định không ghi mã nguồn; không tự thiết kế trang web mới; mở PDF xem trước khi báo. Chi tiết: `toolbox/PLAYBOOK.md` mục 7.6.
