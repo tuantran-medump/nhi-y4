@@ -9,5 +9,5 @@
 - Chỉ sửa file brief cho phép, trong worktree và nhánh được giao. Không push, merge, deploy.
 - Trước khi báo xong: chạy lệnh kiểm ở `PROJECT.md` mục 1, báo số thật; commit trên nhánh.
 - Khi bàn giao, theo `PROJECT.md` mục 5 và skill `session-handoff`. Dùng mẫu 8 mục và commit `wip:` trên nhánh việc nếu phải dừng giữa chừng.
-- Agent được tự gọi `agy` (từ 2026-12-16; tối đa 2 phiên agy cùng lúc trên cả máy, trần 3). Lỗi quota/429/mã 3 thì dừng mọi lệnh agy và báo.
+- Agent được tự gọi `agy` (từ 2026-12-16; tối đa 2 phiên agy cùng lúc trên cả máy, trần 3; chỉ tính phiên đang chạy việc). Lỗi quota/429/mã 3 thì dừng mọi lệnh agy và báo.
 - Thấy quy trình không hợp: Người làm và Người kiểm đề xuất trong báo cáo theo `PROJECT.md` mục 7. Chỉ huy cập nhật quy trình theo mục đó.

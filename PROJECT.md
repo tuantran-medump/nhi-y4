@@ -38,7 +38,7 @@ Mỗi việc có ba vai. Việc nhỏ có thể gộp vai. Việc rủi ro cao (
 | Codex | Orca `agent launch --agent claude` hoặc `claude -p` (sau khi T0 thử đạt) | — | `agy -p` (tối đa 2 phiên agy cùng lúc trên cả máy, trần 3). |
 | Antigravity | `claude -p` | `codex exec` | — |
 
-Mọi kênh chưa xác nhận thì dừng và báo người dùng. Không đoán cờ hay dùng cờ bỏ qua quyền. Người dùng có thể mở phiên agent khác bằng lệnh dán sẵn. **Agent được tự gọi `agy` từ 2026-12-16** (tối đa 2 phiên agy cùng lúc trên cả máy, trần 3, tính cả phiên người dùng mở; gặp 402/403/429/quota/mã 3 thì dừng mọi lệnh agy và báo). Người dùng vẫn có thể tự chạy lệnh agent soạn. Trong Antigravity, chính agy được gọi model Google làm subagent.
+Mọi kênh chưa xác nhận thì dừng và báo người dùng. Không đoán cờ hay dùng cờ bỏ qua quyền. Người dùng có thể mở phiên agent khác bằng lệnh dán sẵn. **Agent được tự gọi `agy` từ 2026-12-16** (tối đa 2 phiên agy cùng lúc trên cả máy, trần 3, chỉ tính phiên đang chạy việc (kể cả phiên người dùng mở hay agent khác gọi); phiên tương tác để mở mà ngồi không thì không tính; gặp 402/403/429/quota/mã 3 thì dừng mọi lệnh agy và báo). Người dùng vẫn có thể tự chạy lệnh agent soạn. Trong Antigravity, chính agy được gọi model Google làm subagent.
 
 **Biến thể Nhi Y4**
 
