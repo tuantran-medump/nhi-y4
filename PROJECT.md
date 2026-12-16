@@ -91,7 +91,7 @@ Việc nhỏ hoặc sửa lỗi được đi tắt (bỏ 2–4) nhưng vẫn ph�
 - Grep trước, đọc đúng đoạn cần; không đọc cả file > 300 dòng, không đọc lại file đã đọc.
 - Kết quả lệnh dài: lọc lấy dòng cần (số test, lỗi). Ảnh: thu nhỏ ≤ 1000px, mỗi màn 1–2 ảnh.
 - Tối đa 1–2 commit `docs` mỗi phiên, chỉ để chốt quyết định hoặc bàn giao; gộp ghi tiến độ vào commit việc khi được.
-- Phiên Claude khoảng 40 lượt gọi hoặc ~150k ngữ cảnh thì bàn giao, mở phiên mới. Một phiên một việc.
+- Phiên agent khoảng 60 lượt gọi công cụ hoặc ~200k token ngữ cảnh thì bàn giao, mở phiên mới (người dùng chốt 2026-12-16; không thấy số thì tự ước lượng, ngả về bàn giao sớm). Một phiên một việc.
 
 ## 7. Tùy biến quy trình
 
@@ -114,6 +114,7 @@ Quy trình ở mục 3–6 là mặc định; agent được đề xuất đổi
 - 2026-12-11 · người dùng: model local = Mac mini (mục 8).
 - 2026-12-15 · người dùng: mọi sản phẩm học tập phải có bảng viết tắt ở đầu (mục 8).
 - 2026-12-12 · Codex: nâng lên agent-kit v1.3.0 (kit: 98e55cf); áp dụng vai trò linh hoạt và mẫu bàn giao 8 mục. Giữ biến thể Nhi Y4 ở mục 3 và quy tắc riêng ở mục 8.
+- 2026-12-16 · người dùng: ngưỡng bàn giao phiên đổi từ 40 lượt / ~150k thành 60 lượt / ~200k token (mục 6), khớp quy tắc chung.
 
 ## 8. Quy tắc riêng Nhi Y4
 
