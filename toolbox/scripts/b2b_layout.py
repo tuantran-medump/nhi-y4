@@ -180,13 +180,18 @@ def verify_words(fixed: str, body: str) -> list[str]:
 
 def _fill_blocks(lesson: str, body: str) -> str:
     """Thay dòng <<block:id>> bằng bảng hoặc hình đã gõ ở kho/lessons/<bài>/blocks/<id>.md."""
-    out = []
+    out, missing = [], []
     for line in body.split("\n"):
         out.append(line)
         if BLOCK_OPEN.match(line):
             path = common.kho_path("lessons", lesson, "blocks", line[8:-2] + ".md")
             if os.path.exists(path):
                 out += [common.read_text(path).strip(), BLOCK_END]
+            else:
+                missing.append(line[8:-2])
+    if missing:
+        # Thiếu <<endblock>> thì phần sau khối bị coi là trong khối và báo nhầm "mất chữ".
+        sys.exit(f"Thiếu blocks/<id>.md cho {', '.join(missing)}: chạy agy_run.py {lesson} blocks trước")
     return "\n".join(out)
 
 

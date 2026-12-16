@@ -144,6 +144,18 @@ class OutsideBook(unittest.TestCase):
         self.assertNotIn("S071", evidence)
         self.assertIn("[S099:p1]", evidence)
 
+    def test_missing_block_file_stops_with_clear_message(self):
+        body = "<<S075:p1>>\nMột câu.\n<<block:S075-p0001f>>\n<<S075:p2>>\nCâu sau khối."
+        with self.assertRaises(SystemExit) as cm:
+            b2b_layout._fill_blocks("X-04T", body)
+        self.assertIn("S075-p0001f", str(cm.exception))
+        self.assertIn("blocks", str(cm.exception))
+        blocks = Path(common.kho_path("lessons", "X-04T", "blocks"))
+        blocks.mkdir(parents=True)
+        (blocks / "S075-p0001f.md").write_text("| a |\n|---|", encoding="utf-8")
+        filled = b2b_layout._fill_blocks("X-04T", body)
+        self.assertIn("<<endblock>>\n<<S075:p2>>", filled)
+
     def test_catalog(self):
         data = Path(__file__).resolve().parents[1] / "data"
         self.assertEqual([(r["lesson"], r["code"], r["pages"])
